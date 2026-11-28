@@ -2348,6 +2348,26 @@ footer{
 
 .lupa{pointer-events:auto;cursor:pointer}.resultado-busqueda.seleccionado{background:#fff1f5}.busqueda-etiqueta{font-size:10px;letter-spacing:.07em;font-weight:800;color:#a56a81;padding:10px 12px 4px}.busqueda-ver-todos{border:1px solid #efd5de;background:#fff5f8;color:#a74466;font:700 12px Arial;border-radius:12px;padding:12px;width:100%;cursor:pointer;margin:4px 0}.resultado-icono{position:relative;overflow:hidden}.busqueda-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff2f6}.resultado-nombre{overflow-wrap:anywhere}.resultados-busqueda{max-height:min(420px,55vh);overscroll-behavior:contain}#lista-productos>.resultado-busqueda{border:1px solid #efd5de;background:#fff;border-radius:15px;min-height:72px}#productos{scroll-margin-top:120px}@media(max-width:650px){.resultados-busqueda{max-height:48vh}.resultado-busqueda{padding:10px 7px;gap:8px}#buscador{font-size:16px}}
 </style>
+
+<style>
+button.lupa{border:0;background:transparent;font:inherit;color:#d94a79;cursor:pointer}
+.ficha-busqueda{position:fixed;inset:0;margin:auto;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:24px;border:1px solid #efd4dd;border-radius:22px;background:#fffdfd;color:#382b30;box-shadow:0 18px 65px #382b3033;overflow:auto}
+.ficha-busqueda::backdrop{background:#34252e99;backdrop-filter:blur(3px)}
+.ficha-busqueda-cabecera{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ficha-busqueda-cabecera span{font-size:11px;color:#a85a74;font-weight:800;letter-spacing:1px}
+.ficha-busqueda-cerrar{border:1px solid #efd4dd;background:white;border-radius:50%;width:40px;height:40px;font-size:24px;color:#96516b;cursor:pointer;flex:none}
+.ficha-busqueda h2{font:700 20px/1.35 Arial,sans-serif;overflow-wrap:anywhere;margin-bottom:12px}
+.ficha-busqueda-foto{width:100%;max-height:240px;object-fit:contain;border-radius:14px;background:#fff4f7;margin-bottom:12px}
+.ficha-busqueda-foto[hidden]{display:none}
+.ficha-busqueda-ref{font-size:13px;color:#806870;overflow-wrap:anywhere;margin:8px 0}
+.ficha-busqueda-stock{font-size:14px;color:#28794b;font-weight:800;margin:8px 0}
+.ficha-busqueda-precio{font-size:23px;font-weight:900;color:#d94a79;margin:10px 0}
+.ficha-busqueda-nota{font-size:13px;line-height:1.5;color:#806870;margin:15px 0}
+.ficha-busqueda-acciones{display:grid;gap:8px;margin-top:18px}
+.ficha-busqueda-acciones a,.ficha-busqueda-acciones button{display:block;text-align:center;padding:13px 15px;border-radius:14px;border:1px solid #efd4dd;text-decoration:none;font:800 13px Arial;cursor:pointer;color:#a74466;background:#fff5f8}
+.ficha-busqueda-acciones a{background:#de5b86;color:white;border-color:#de5b86}
+.ficha-busqueda-acciones a[hidden]{display:none}
+</style>
 </head>
 <body>
 <!-- ======================================
@@ -2359,9 +2379,7 @@ footer{
 </a>
 <div class="buscador-contenedor">
 <input autocomplete="off" id="buscador" placeholder="Buscar productos, marcas o referencias..." type="search"/>
-<span class="lupa">
-        ⌕
-      </span>
+<button type="button" class="lupa" aria-label="Buscar en Bella Shop">⌕</button>
 <div aria-label="Resultados de búsqueda" class="resultados-busqueda" id="resultados-busqueda"></div>
 </div>
 <a class="pedido" href="carrito.html">
@@ -2614,6 +2632,11 @@ function toggleCategorias(){
  if(boton)boton.textContent=panel.classList.contains("activo")?"OCULTAR CATEGORÍAS ↑":"VER TODAS LAS CATEGORÍAS ↓";
 }
 </script>
+<dialog id="fichaBusqueda" class="ficha-busqueda" aria-labelledby="fichaBusquedaNombre">
+<div class="ficha-busqueda-cabecera"><span>BELLA SHOP · CATÁLOGO</span><button type="button" id="cerrarFichaBusqueda" class="ficha-busqueda-cerrar" aria-label="Cerrar ficha" autofocus>×</button></div>
+<img id="fichaBusquedaFoto" class="ficha-busqueda-foto" alt="" hidden>
+<h2 id="fichaBusquedaNombre"></h2><p id="fichaBusquedaRef" class="ficha-busqueda-ref"></p><p id="fichaBusquedaStock" class="ficha-busqueda-stock"></p><p id="fichaBusquedaPrecio" class="ficha-busqueda-precio"></p><p id="fichaBusquedaNota" class="ficha-busqueda-nota"></p>
+<div class="ficha-busqueda-acciones"><a id="fichaBusquedaCategoria" hidden>VER EN EL CATÁLOGO</a><button type="button" id="volverFichaBusqueda">SEGUIR BUSCANDO</button></div></dialog>
 <script src="productos.js?v=20261124-busqueda"></script>
 <script>
 
@@ -2639,7 +2662,7 @@ function crearIndice(){
   const codes=[p.referencia_interna,p.codigo,p.codigo_barras,p.codigo_original_odoo].filter(Boolean);
   const publicado=codes.map(k=>mapa.get(compact(k))).find(Boolean);
   const nombre=publicado?.nombre||p.nombre, url=publicado?.url||route(p);
-  const ref=p.referencia_interna||p.codigo||p.codigo_barras||"";
+  const ref=p.referencia_interna||p.codigo||p.codigo_original_odoo||p.codigo_barras||"";
   return {nombre,codes,ref,stock:Number(p.disponible??p.a_la_mano),precio:Number(p.precio_venta),url,publicado,img:publicado?.img,text:[nombre,p.nombre,...codes,p.marca,p.categoria,p.etiquetas,publicado?.tipo].filter(Boolean).join(" ")};
  });
  // Las referencias de proveedores que comparten una sola ficha no se muestran duplicadas.
@@ -2661,20 +2684,42 @@ function buscarCategorias(q){
  return destinos.map(d=>({d,s:rank({nombre:d[0],text:d[0]+" "+d[2],codes:[]},q)})).filter(v=>v.s>=0).sort((a,b)=>b.s-a.s).slice(0,4).map(v=>v.d);
 }
 function enlaceProducto(p){
- if(p.publicado?.url==="herramientas/index.html")return p.url+"?q="+encodeURIComponent(p.publicado.q||p.ref);
- if((p.url==="electricos/electricos.html"||p.url==="pinceles/index.html")&&p.publicado)return p.url+"?q="+encodeURIComponent(p.publicado.q||p.ref);
- if(p.url)return p.url;
- return "https://wa.me/573122002698?text="+encodeURIComponent("Hola Bella Shop, quiero consultar por "+p.nombre+" REF. "+p.ref);
+ // Solo destinos internos del catálogo. Nunca abrir WhatsApp desde una búsqueda.
+ if(!p.url||! /^(?!\/)(?!.*\.\.)(?!.*:)[a-zA-Z0-9_%/ .-]+\.html$/.test(p.url))return "";
+ const conFiltro=["herramientas/index.html","electricos/electricos.html","pinceles/index.html"].includes(p.url);
+ if(conFiltro)return p.url+"?q="+encodeURIComponent(p.publicado?.q||p.ref||p.nombre);
+ return p.url;
 }
+function tieneFiltroProducto(p){return !!p.publicado&&["herramientas/index.html","electricos/electricos.html","pinceles/index.html"].includes(p.url)}
+const fichaBusqueda=document.getElementById("fichaBusqueda");
+let origenFicha=null,overflowFicha="";
+function abrirFichaProducto(p,origen){
+ origenFicha=origen;cerrar();
+ const foto=document.getElementById("fichaBusquedaFoto");
+ foto.hidden=!p.img;foto.alt=p.nombre;
+ if(p.img){foto.onerror=()=>{foto.hidden=true};foto.src=p.img}else foto.removeAttribute("src");
+ document.getElementById("fichaBusquedaNombre").textContent=p.nombre;
+ document.getElementById("fichaBusquedaRef").textContent=p.ref?"REF. "+p.ref:"";
+ document.getElementById("fichaBusquedaStock").textContent="Disponible · "+p.stock+" unidad(es)";
+ document.getElementById("fichaBusquedaPrecio").textContent=p.precio>0?moneda.format(p.precio)+(p.precioMax>p.precio?" – "+moneda.format(p.precioMax):""):"Precio por confirmar";
+ const url=enlaceProducto(p),a=document.getElementById("fichaBusquedaCategoria");
+ a.hidden=!url;if(url)a.href=url;else a.removeAttribute("href");
+ document.getElementById("fichaBusquedaNota").textContent=url?"Consulta las fotos y opciones de compra en la categoría del producto.":"Este producto figura en el inventario de Bella Shop, pero todavía no tiene una ficha de compra publicada en el catálogo.";
+ overflowFicha=document.body.style.overflow;document.body.style.overflow="hidden";fichaBusqueda.showModal();
+}
+document.getElementById("cerrarFichaBusqueda").onclick=()=>fichaBusqueda.close();
+document.getElementById("volverFichaBusqueda").onclick=()=>fichaBusqueda.close();
+fichaBusqueda.addEventListener("close",()=>{document.body.style.overflow=overflowFicha;if(origenFicha?.isConnected&&origenFicha.getClientRects().length)origenFicha.focus({preventScroll:true});else buscador.focus({preventScroll:true})});
 function nodo(tag,clase,texto){const e=document.createElement(tag);if(clase)e.className=clase;if(texto!=null)e.textContent=texto;return e}
 function filaProducto(p){
- const a=nodo("a","resultado-busqueda");a.href=enlaceProducto(p);
- if(!p.url){a.target="_blank";a.rel="noopener noreferrer"}
+ const a=nodo("a","resultado-busqueda");const url=enlaceProducto(p);
+ a.href=url||"#productos";
+ if(!tieneFiltroProducto(p)||!url)a.addEventListener("click",e=>{e.preventDefault();abrirFichaProducto(p,a)});
  const icono=nodo("span","resultado-icono","♡");
  if(p.img){const im=nodo("img","busqueda-foto");im.src=p.img;im.alt="";im.loading="lazy";im.onerror=()=>im.remove();icono.append(im)}
  const t=nodo("span","resultado-texto");
  t.append(nodo("span","resultado-nombre",p.nombre),nodo("span","resultado-tipo",(p.ref?"REF. "+p.ref+" · ":"")+"Disponible · "+p.stock+" unid."+(p.precio>0?" · "+moneda.format(p.precio)+(p.precioMax>p.precio?" – "+moneda.format(p.precioMax):""):"")));
- if(!p.publicado)t.append(nodo("span","resultado-tipo",p.url?"Ver categoría · existencia en inventario":"Consultar en tienda"));
+ t.append(nodo("span","resultado-tipo",tieneFiltroProducto(p)&&url?"Ver producto en el catálogo":"Ver detalles del producto"));
  a.append(icono,t);return a;
 }
 function filaCategoria(d){const a=nodo("a","resultado-busqueda");a.href=d[1];const t=nodo("span","resultado-texto");t.append(nodo("span","resultado-nombre",d[0]),nodo("span","resultado-tipo","Categoría"));a.append(nodo("span","resultado-icono","⌕"),t);return a}
@@ -2729,10 +2774,10 @@ buscador.addEventListener("keydown",e=>{
  if(e.key==="Escape"){cerrar();buscador.blur();return}
  const links=[...panelBusqueda.querySelectorAll("a.resultado-busqueda")];
  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!links.length)return;seleccion=(seleccion+(e.key==="ArrowDown"?1:-1)+links.length)%links.length;links.forEach((a,i)=>a.classList.toggle("seleccionado",i===seleccion));links[seleccion].scrollIntoView({block:"nearest"});return}
- if(e.key==="Enter"&&buscador.value.trim()){e.preventDefault();if(seleccion>=0&&links[seleccion])location.href=links[seleccion].href;else mostrarTodos(true)}
+ if(e.key==="Enter"&&buscador.value.trim()){e.preventDefault();if(seleccion>=0&&links[seleccion])links[seleccion].click();else mostrarTodos(true)}
 });
 document.addEventListener("click",e=>{if(!document.querySelector(".buscador-contenedor").contains(e.target))cerrar()});
-document.querySelector(".lupa")?.addEventListener("click",()=>{if(buscador.value.trim())mostrarTodos(true);else buscador.focus()});
+document.querySelector(".lupa")?.addEventListener("click",()=>{if(buscador.value.trim()){ejecutarBusqueda(false);mostrarTodos(true)}else buscador.focus()});
 cargarInventario();actualizarCatalogo();
 </script>
 <script>
