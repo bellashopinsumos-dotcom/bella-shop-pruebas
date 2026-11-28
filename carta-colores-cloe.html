@@ -1247,7 +1247,99 @@
     }
     .stock-ref.disponible { color: #25854f; }
 
-  </style>
+      .referencias-titulo {
+      font-size: 15px;
+      font-weight: 800;
+      color: #49373e;
+      margin-bottom: 6px;
+    }
+
+    .referencias-ayuda {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #735e66;
+      margin-bottom: 12px;
+    }
+
+    .referencias-bolitas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 10px 6px;
+      margin: 0 0 12px;
+      justify-items: center;
+    }
+
+    .bolita-ref {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border: 1px solid #ecc2d1;
+      border-radius: 50%;
+      background: #fff6f9;
+      color: #8e3656;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .15s, border-color .15s;
+    }
+
+    .bolita-ref:hover, .bolita-ref:focus-visible {
+      border-color: #d94a79;
+      outline: 2px solid #e8a2b9;
+      outline-offset: 2px;
+    }
+
+    .bolita-ref.seleccionada {
+      background: #d94a79;
+      border-color: #d94a79;
+      color: #fff;
+    }
+
+    .bolita-ref:disabled {
+      cursor: default;
+    }
+
+    .bolita-ref .ref-doble {
+      font-size: 11px;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .bolita-cantidad {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 3px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      background: #783a52;
+      color: #fff;
+      font-size: 10px;
+    }
+
+    .referencias-vacias {
+      grid-column: 1 / -1;
+      width: 100%;
+      padding: 14px;
+      border: 1px dashed #e8cbd5;
+      border-radius: 14px;
+      color: #735e66;
+      font-size: 13px;
+      text-align: center;
+    }
+
+
+    .btn-pedido-final:disabled { opacity:.5; cursor:default; transform:none; }
+</style>
 
 </head>
 
@@ -1419,7 +1511,7 @@
       <div class="selector-referencias">
 
         <span class="producto-marca">
-          MUNA · SEMIPERMANENTE
+          CLOE · SEMIPERMANENTE
         </span>
 
         <h1>
@@ -1431,52 +1523,18 @@
         </p>
 
         <p class="descripcion-producto">
-          Mira la carta, identifica el número de la referencia que deseas
-          y agrégala a tu selección. Puedes escoger varias referencias
-          y una cantidad diferente para cada una.
+          Mira la carta y toca las referencias disponibles para escoger tus tonos favoritos.
         </p>
 
 
-        <div class="como-comprar">
-
-          <strong>¿Cómo comprar?</strong>
-
-          <p>
-            1. Revisa la carta de colores.<br>
-            2. Escribe el número de la referencia.<br>
-            3. Agrégala y selecciona cuántas unidades necesitas.<br>
-            4. Repite el proceso si quieres más colores.
-          </p>
-
-        </div>
-
-
+        <h2 class="referencias-titulo">Referencias disponibles</h2>
+        <p class="referencias-ayuda">Toca una bolita para agregar una unidad. Puedes tocarla nuevamente o ajustar la cantidad abajo.</p>
 
         <div id="estadoInventario" class="estado-inventario cargando" aria-live="polite">
           Consultando inventario actualizado...
         </div>
 
-        <div class="form-referencia">
-
-          <input
-            id="referenciaInput"
-            class="campo-ref"
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            placeholder="Ej: 15"
-            aria-label="Referencia del esmalte"
-          >
-
-          <button
-            id="agregarReferencia"
-            class="btn-agregar-ref"
-            type="button"
-          >
-            AGREGAR
-          </button>
-
-        </div>
+        <div id="referenciasBolitas" class="referencias-bolitas" role="group" aria-label="Referencias disponibles de Cloe"></div>
 
         <div
           id="mensajeError"
@@ -1691,8 +1749,7 @@
     let inventarioProductos = {};
     let inventarioListo = false;
 
-    const input = document.getElementById("referenciaInput");
-    const btnAgregar = document.getElementById("agregarReferencia");
+    const bolitas = document.getElementById("referenciasBolitas");
     const lista = document.getElementById("listaReferencias");
     const mensajeError = document.getElementById("mensajeError");
     const totalReferencias = document.getElementById("totalReferencias");
@@ -1714,14 +1771,21 @@
     }
 
     function normalizarReferencia(valor) {
-      return valor.trim().replace(/^0+/, "") || "0";
+      return String(valor).trim().replace(/^0+/, "") || "0";
     }
 
     function referenciaValida(ref) {
       return REFERENCIAS_CARTA_CLOE.has(normalizarReferencia(ref));
     }
 
+    const cacheProductos = new Map();
     function productoInventario(ref) {
+      const clave = normalizarReferencia(ref);
+      if (!cacheProductos.has(clave)) cacheProductos.set(clave, buscarProductoInventario(clave));
+      return cacheProductos.get(clave);
+    }
+
+    function buscarProductoInventario(ref) {
       const buscada = normalizarReferencia(ref);
       const codigoPrincipal = "ESP" + String(Number(buscada)).padStart(4, "0");
 
@@ -1732,7 +1796,7 @@
 
       const candidatos = Object.values(inventarioProductos).filter(item => {
         const nombre = String(item && item.nombre || "").toUpperCase();
-        if (!nombre.includes("CLOE")) return false;
+        if (!nombre.includes("CLOE") || /OJO DE GATO|CAT EYE|RUBBER|VITRAL|BASE COAT|BASE TRASL|TOP COAT/.test(nombre)) return false;
 
         const match = nombre.match(/\bREF(?:ERENCIA)?\.?\s*#?\s*0*(\d+)\b/i);
         return match && normalizarReferencia(match[1]) === buscada;
@@ -1754,15 +1818,14 @@
       if (!producto) return 0;
 
       const cantidad = Number(producto.disponible || 0);
-      return Number.isFinite(cantidad) ? Math.max(0, cantidad) : 0;
+      return Number.isFinite(cantidad) ? Math.max(0, Math.floor(cantidad)) : 0;
     }
 
     function cantidadEnCarrito(ref) {
       try {
         const carrito = JSON.parse(localStorage.getItem("bellaShopCarrito")) || [];
         const clave = "Carta de Colores Cloe - Ref. " + normalizarReferencia(ref);
-        const producto = carrito.find(item => item.clave === clave);
-        return producto ? Number(producto.cantidad || 0) : 0;
+        return carrito.filter(item => item.clave === clave).reduce((suma, item) => suma + (Number(item.cantidad) || 0), 0);
       } catch (error) {
         return 0;
       }
@@ -1771,7 +1834,7 @@
     async function cargarInventario() {
       estadoInventario.className = "estado-inventario cargando";
       estadoInventario.textContent = "Consultando inventario actualizado...";
-      btnAgregar.disabled = true;
+      bolitas.innerHTML = "";
       btnPedido.disabled = true;
 
       try {
@@ -1787,13 +1850,13 @@
         }
 
         inventarioProductos = datos.productos;
+        cacheProductos.clear();
         inventarioListo = true;
 
         estadoInventario.className = "estado-inventario ok";
         estadoInventario.textContent = "";
         estadoInventario.style.display = "none";
-        btnAgregar.disabled = false;
-        btnPedido.disabled = false;
+        renderizarReferencias();
       } catch (error) {
         console.error("Error cargando inventario:", error);
         inventarioListo = false;
@@ -1804,12 +1867,13 @@
         estadoInventario.textContent =
           "No pudimos consultar el inventario en este momento. Intenta recargar la página.";
 
-        btnAgregar.disabled = true;
+        cacheProductos.clear();
+        bolitas.innerHTML = "";
         btnPedido.disabled = true;
       }
     }
 
-    function agregarReferencia() {
+    function agregarReferencia(valor) {
       mensajeError.textContent = "";
 
       if (!inventarioListo) {
@@ -1817,18 +1881,16 @@
         return;
       }
 
-      const ref = normalizarReferencia(input.value);
+      const ref = normalizarReferencia(valor);
 
       if (!referenciaValida(ref)) {
-        mensajeError.textContent = "Escribe una referencia que aparezca en la carta de colores Cloe.";
-        input.focus();
+        mensajeError.textContent = "Selecciona una referencia válida de la carta de colores Cloe.";
         return;
       }
 
       const productoInventarioEncontrado = productoInventario(ref);
       if (!productoInventarioEncontrado) {
         mensajeError.textContent = "CÓDIGO NO ENCONTRADO";
-        input.select();
         return;
       }
 
@@ -1837,7 +1899,6 @@
       if (stock <= 0) {
         mensajeError.textContent =
           "REF " + String(Number(ref)).padStart(2, "0") + " está TEMPORALMENTE NO DISPONIBLE.";
-        input.select();
         return;
       }
 
@@ -1849,7 +1910,6 @@
         mensajeError.textContent =
           "Ya tienes en tu pedido todas las unidades disponibles de la REF " +
           String(Number(ref)).padStart(2, "0") + ".";
-        input.select();
         return;
       }
 
@@ -1858,13 +1918,10 @@
           "Solo quedan " + stock + " unidad" + (stock === 1 ? "" : "es") +
           " disponible" + (stock === 1 ? "" : "s") +
           " de la REF " + String(Number(ref)).padStart(2, "0") + ".";
-        input.select();
         return;
       }
 
       referenciasSeleccionadas.set(ref, seleccionada + 1);
-      input.value = "";
-      input.focus();
       renderizarReferencias();
     }
 
@@ -1903,7 +1960,39 @@
       renderizarReferencias();
     }
 
+
+    function renderizarBolitas() {
+      const foco=bolitas.contains(document.activeElement)?document.activeElement.dataset.ref:null;
+      bolitas.innerHTML="";
+      if(!inventarioListo)return;
+      for(const ref of REFERENCIAS_CARTA_CLOE){
+        const disponible=stockDisponible(ref)-cantidadEnCarrito(ref);
+        if(disponible<=0)continue;
+        const seleccionada=referenciasSeleccionadas.get(ref)||0;
+        const boton=document.createElement("button");
+        const etiqueta=String(Number(ref)).padStart(2,"0");
+        boton.type="button";
+        boton.className="bolita-ref"+(seleccionada?" seleccionada":"");
+        boton.dataset.ref=ref;
+        boton.textContent=etiqueta;
+        boton.title="Referencia "+etiqueta+" · "+disponible+" disponibles";
+        boton.setAttribute("aria-label","Referencia "+etiqueta+". "+seleccionada+" seleccionadas; "+Math.max(0,disponible-seleccionada)+" unidades por agregar");
+        boton.disabled=seleccionada>=disponible;
+        if(seleccionada){
+          const cantidad=document.createElement("span");
+          cantidad.className="bolita-cantidad";cantidad.textContent=seleccionada;
+          cantidad.setAttribute("aria-hidden","true");boton.appendChild(cantidad);
+        }
+        bolitas.appendChild(boton);
+        if(ref===foco&&!boton.disabled)boton.focus({preventScroll:true});
+      }
+      if(!bolitas.children.length){
+        const vacio=document.createElement("p");vacio.className="referencias-vacias";
+        vacio.textContent="No hay referencias disponibles para agregar en este momento.";bolitas.appendChild(vacio);
+      }
+    }
     function renderizarReferencias() {
+      renderizarBolitas();
       lista.innerHTML = "";
 
       if (referenciasSeleccionadas.size === 0) {
@@ -1952,16 +2041,17 @@
 
       totalUnidades.textContent = unidades;
       subtotalPedido.textContent = formatoPesos(unidades * PRECIO_UNITARIO);
+      btnPedido.disabled = !inventarioListo || unidades === 0 || [...referenciasSeleccionadas].some(([ref, n]) => n + cantidadEnCarrito(ref) > stockDisponible(ref));
     }
 
-    btnAgregar.addEventListener("click", agregarReferencia);
-
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        agregarReferencia();
-      }
+    bolitas.addEventListener("click", (event) => {
+      const boton = event.target.closest("button[data-ref]");
+      if (boton && !boton.disabled) agregarReferencia(boton.dataset.ref);
     });
+    window.addEventListener("storage", event => {
+      if (event.key === "bellaShopCarrito" || event.key === null) renderizarReferencias();
+    });
+    window.addEventListener("pageshow", () => { if (inventarioListo) renderizarReferencias(); });
 
     lista.addEventListener("click", (event) => {
       const boton = event.target.closest("button[data-accion]");
@@ -1996,8 +2086,7 @@
       for (const [ref, cantidad] of referenciasSeleccionadas.entries()) {
         const stock = stockDisponible(ref);
         const claveProducto = "Carta de Colores Cloe - Ref. " + ref;
-        const existente = carrito.find(producto => producto.clave === claveProducto);
-        const cantidadActual = existente ? Number(existente.cantidad || 0) : 0;
+        const cantidadActual = carrito.filter(producto => producto.clave === claveProducto).reduce((suma, item) => suma + (Number(item.cantidad) || 0), 0);
 
         if (stock <= 0 || cantidadActual + cantidad > stock) {
           mensajeError.textContent =
@@ -2012,7 +2101,7 @@
         const existente = carrito.find(producto => producto.clave === claveProducto);
 
         if (existente) {
-          existente.cantidad += cantidad;
+          existente.cantidad = (Number(existente.cantidad) || 0) + cantidad;
         } else {
           carrito.push({
             clave: claveProducto,
