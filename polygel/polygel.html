@@ -42,10 +42,35 @@ header{background:rgba(255,253,253,.97);padding:11px 5%;display:flex;align-items
     .visor-separador{height:21px;width:1px;background:#efdee4;margin:0 3px}
     @media(max-width:600px){.visor-muna{width:calc(100vw - 20px);height:min(700px,calc(100vh - 28px));height:min(700px,calc(100dvh - 28px));border-radius:16px}.visor-area{margin:0 10px;border-radius:10px}.visor-cabecera{padding:8px 14px;min-height:54px}.visor-cabecera h2{font-size:16px}.visor-inferior{min-height:60px}}
     @media(prefers-reduced-motion:no-preference){.visor-muna[open]{animation:visor-entrada .18s ease-out}@keyframes visor-entrada{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}}
-  .multi-catalog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.multi-carta .ver-foto{width:100%;aspect-ratio:4/3;background:#fff;overflow:hidden;border-radius:14px}.multi-carta.multi-rosa .ver-foto{background:#FCDCE5}.multi-carta .ver-foto img{width:100%;height:100%;object-fit:contain}.multi-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.multi-chip{border:1px solid #e8becf;border-radius:10px;background:white;padding:9px 14px;color:#593645;cursor:pointer;font:inherit}.multi-chip.activo{background:#f8d5e3;border-color:#c66089;font-weight:700}.multi-info .variante{display:block;width:100%;margin:0}.multi-info .variante-info{width:100%}@media(max-width:650px){.multi-catalog{grid-template-columns:1fr}}</style></head><body>
+  .multi-catalog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.multi-carta .ver-foto{width:100%;aspect-ratio:4/3;background:#fff;overflow:hidden;border-radius:14px}.multi-carta.multi-rosa .ver-foto{background:#FCDCE5}.multi-carta .ver-foto img{width:100%;height:100%;object-fit:contain}.multi-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.multi-chip{border:1px solid #e8becf;border-radius:10px;background:white;padding:9px 14px;color:#593645;cursor:pointer;font:inherit}.multi-chip.activo{background:#f8d5e3;border-color:#c66089;font-weight:700}.multi-info .variante{display:block;width:100%;margin:0}.multi-info .variante-info{width:100%}@media(max-width:650px){.multi-catalog{grid-template-columns:1fr}}/* Catálogo unificado: una tarjeta por marca, foto 4:3 y selectores independientes. */
+[hidden]{display:none!important}
+.hero{min-height:210px;padding:34px 22px}.hero h1{font-size:46px}.hero p{font-size:14px;line-height:1.65}.contenido{padding:38px 5% 64px;background:#fffdfd}
+.intro-catalogo{margin-bottom:20px}.filtros-productos{margin-bottom:28px}
+.catalogo-bloque{max-width:1160px;margin:0 auto 38px}.catalogo-bloque:last-child{margin-bottom:0}
+.bloque-encabezado{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 16px;padding:0 2px 12px;border-bottom:1px solid #efd8e1}
+.bloque-encabezado h2{font:500 27px Georgia,serif;color:#382b30}.bloque-encabezado span{font-size:12px;color:#806870;text-align:right}
+#productos-polygel,.moldes-grid{max-width:none;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.marca{min-width:0;padding:14px;display:flex;flex-direction:column;gap:12px;border-radius:20px;box-shadow:0 6px 20px rgba(91,52,65,.055)}
+.marca-cabecera{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:106px;text-align:center}
+.marca-cabecera .logo-marca{width:112px;height:46px;margin:0;object-fit:contain}
+.marca h3{font-size:21px;line-height:1.25;margin:0;text-align:center;overflow-wrap:anywhere}
+.marca-opciones{font-size:11px;color:#806870}
+.carta-foto{width:100%;aspect-ratio:4/3;background:#fff7fa;border-radius:13px;overflow:hidden}
+.carta-foto .ver-foto{height:100%;background:transparent}.carta-foto.carta-rosa{background:#FCDCE5}.carta-foto .ver-foto img{width:100%;height:100%;object-fit:contain}
+.marca-selector{display:grid;gap:12px;flex:1;align-content:start}.selector-grupo{min-width:0}.selector-etiqueta{font-size:10px;font-weight:800;letter-spacing:.6px;color:#806870}
+.multi-chips{margin:7px 0 0;gap:6px}.multi-chip{min-height:35px;max-width:100%;padding:7px 11px;border-radius:9px;font-size:12px;overflow-wrap:anywhere}
+.multi-chip.activo{background:#e65385;border-color:#e65385;color:white}
+.compra-panel.variante{display:block;padding:12px;border:1px solid #efdce3;border-radius:14px;background:#fff9fb;margin:0}
+.compra-panel .variante-info{gap:12px}.compra-resumen{display:flex;justify-content:space-between;align-items:center;gap:8px}.ref-elegida{font-size:10px;line-height:1.4;color:#806870;font-weight:700;overflow-wrap:anywhere}
+.compra-panel .variante-precio{font-size:21px;line-height:1.3}.compra-panel .variante-stock{font-size:11px;text-align:right;flex-shrink:0}
+.compra-variante{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}.agregar-variante{flex:1;min-height:40px;min-width:0;border-radius:10px;font-size:10px;padding:8px 9px}.paso-cantidad{border-radius:10px;flex-shrink:0}.paso-cantidad button{height:38px}
+.molde-card{padding:14px!important;margin:0!important}.molde-card h3{min-height:48px;display:flex;align-items:center;justify-content:center}.molde-card .variantes{margin:0;flex:1}.molde-card .variante{display:flex;flex-direction:column;gap:12px;align-items:stretch}.molde-card .ver-foto{aspect-ratio:4/3}.molde-card .ver-foto img{width:100%;height:100%;object-fit:contain;max-height:none}.molde-card .variante-info{flex:1;align-content:start;padding:5px 2px}.molde-card .compra-variante{margin-top:5px}
+@media(max-width:1040px){#productos-polygel,.moldes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.hero{min-height:180px;padding:30px 18px}.hero h1{font-size:38px}.hero p{font-size:13px}.contenido{padding:28px 14px 50px}.intro-catalogo h2{font-size:25px}.filtros-productos{margin-bottom:22px}.catalogo-bloque{max-width:460px;margin-bottom:30px}.bloque-encabezado h2{font-size:23px}#productos-polygel,.moldes-grid{grid-template-columns:minmax(0,1fr);gap:14px;max-width:none}.marca{padding:13px;gap:12px}.marca-cabecera{min-height:88px}.marca-cabecera .logo-marca{height:38px}.marca h3{font-size:20px}.compra-panel .variante-precio{font-size:20px}.multi-chip{min-height:40px;font-size:13px}.agregar-variante{min-height:43px;font-size:11px}}
+</style></head><body>
 <header><a class="logo" href="../index.html"><img src="../imagenes/Logo Bellashop png.png" alt="Bella Shop"></a><div class="acciones"><a class="btn" href="../geles/geles.html" aria-label="Regresar a Geles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg><span>REGRESAR</span></a><a class="btn" href="../index.html" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>INICIO</span></a><a class="btn pedido" href="../carrito.html" aria-label="Mi pedido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M3 4h2l2.3 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"/></svg><span>MI PEDIDO</span></a></div></header>
 <section class="hero"><img class="cara" src="../imagenes/Cara logo bellashop.png" alt=""><div class="hero-in"><span class="tag">BELLA SHOP · GELES</span><h1>Polygel</h1><p>Encuentra Polygel, moldes y líquidos moldeadores para trabajar estructuras resistentes, cómodas y con un acabado profesional. Elige la categoría que necesitas y consulta disponibilidad directamente desde nuestro inventario. 💕✨</p></div></section>
-<section class="contenido"><div class="intro-catalogo"><h2>Todo para trabajar con Polygel</h2><p>Escoge tus tonos disponibles, mira las unidades y toca la foto para ampliarla.</p></div><div class="filtros-productos"><button type="button" class="filtro-btn activo" onclick="filtrarProductos('todos',this)">TODOS</button><button type="button" class="filtro-btn" onclick="filtrarProductos('polygel',this)">POLYGEL</button><button type="button" class="filtro-btn" onclick="filtrarProductos('moldes',this)">MOLDES</button><button type="button" class="filtro-btn" onclick="filtrarProductos('liquido-moldeador',this)">LÍQUIDO MOLDEADOR</button></div><div id="avisoInventario" class="aviso-inv" role="status">Consultando inventario actualizado...</div><div id="productos-polygel"></div><div id="productos-moldes" class="moldes-grid"></div><div id="productos-liquido-moldeador" class="moldes-grid"></div></section>
+<section class="contenido"><div class="intro-catalogo"><h2>Todo para trabajar con Polygel</h2><p>Escoge una marca, elige tu tono y presentación. Toca la foto para verla en grande.</p></div><div class="filtros-productos"><button type="button" class="filtro-btn activo" onclick="filtrarProductos('todos',this)">TODOS</button><button type="button" class="filtro-btn" onclick="filtrarProductos('polygel',this)">POLYGEL</button><button type="button" class="filtro-btn" onclick="filtrarProductos('moldes',this)">MOLDES</button><button type="button" class="filtro-btn" onclick="filtrarProductos('liquido-moldeador',this)">LÍQUIDO MOLDEADOR</button></div><div id="avisoInventario" class="aviso-inv" role="status">Consultando inventario actualizado...</div><section class="catalogo-bloque" id="bloque-polygel" aria-labelledby="titulo-polygel" hidden><div class="bloque-encabezado"><h2 id="titulo-polygel">Polygel</h2><span id="contador-polygel"></span></div><div id="productos-polygel"></div></section><section class="catalogo-bloque" id="bloque-moldes" aria-labelledby="titulo-moldes" hidden><div class="bloque-encabezado"><h2 id="titulo-moldes">Moldes</h2><span id="contador-moldes"></span></div><div id="productos-moldes" class="moldes-grid"></div></section><section class="catalogo-bloque" id="bloque-liquido-moldeador" aria-labelledby="titulo-liquidos" hidden><div class="bloque-encabezado"><h2 id="titulo-liquidos">Líquidos moldeadores</h2><span id="contador-liquido-moldeador"></span></div><div id="productos-liquido-moldeador" class="moldes-grid"></div></section></section>
 <section class="contacto"><h2>¿Necesitas una ayudita? 💕</h2><p>Estamos aquí para ti ✨ Escríbenos, cuéntanos qué necesitas y con mucho gusto te ayudamos a encontrar tus productos favoritos.</p><a class="wa" href="https://wa.me/573122002698" target="_blank">ESCRÍBENOS POR WHATSAPP</a><div class="redes"><a class="red" href="https://www.instagram.com/bellashop_byluisazu?stkn=eWhvYTluMzI2ZDcw" target="_blank" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a><a class="red" href="https://www.facebook.com/share/19W4wkJ3ZL/?mibextid=wwXIfr" target="_blank" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.7 21v-8h2.7l.4-3h-3.1V8.1c0-.9.2-1.5 1.6-1.5H17V4a22 22 0 0 0-2.4-.1c-2.4 0-4.1 1.5-4.1 4.2V10H8v3h2.5v8h3.2Z"/></svg></a><a class="red" href="https://www.tiktok.com/@bellashopbyluisazu?_r=1&_t=ZS-99cxLBT7EKC" target="_blank" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.4 3c.4 2 1.6 3.3 3.6 3.8v3a8.2 8.2 0 0 1-3.6-1.1v6.1a6 6 0 1 1-5.2-6v3.1a3 3 0 1 0 2.2 2.9V3h3Z"/></svg></a></div><a class="ubicacion" href="https://www.google.com/maps/place/Bella+Shop/@2.4420044,-76.6123511,17z" target="_blank">Bella Shop · Popayán, Cauca</a></section><footer>© Bella Shop · Tienda de Belleza</footer>
 <script>
 const grupos={muna:{marca:'Muna',precio:18000,refs:{'CLEAR':{codigo:'MUNAPOL-31-CLEAR',img:'imagenes/IMG_1426.PNG'},'25':{codigo:'MUNAPOL-31-25',img:'../imagenes/munapol25.png'},'39':{codigo:'MUNAPOL-31-39',img:'imagenes/IMG_1427.PNG'},'15':{codigo:'MUNAPOL-31-15',img:'imagenes/IMG_1428.PNG'},'12':{codigo:'MUNAPOL-31-12',img:'imagenes/IMG_1429.PNG'}}},canm:{marca:'CANM',precio:37800,refs:{'C38':{codigo:'CM297',img:'imagenes/IMG_1431.PNG'},'C005':{codigo:'CM486',img:'imagenes/IMG_1430.PNG'},'C07':{codigo:'NOMBRE::POLYGEL C07 CANM',img:'../imagenes/canmc07.png'}}},mara:{marca:'Mara',precio:32000,refs:{'WHITE COTTON':{codigo:'MPG04',img:'imagenes/IMG_1443.PNG'},'LILAC':{codigo:'MPG01',img:'imagenes/IMG_1444.PNG'},'SOFT PINK':{codigo:'MPG03',img:'imagenes/IMG_1445.PNG'},'SALMON':{codigo:'MPG02',img:'imagenes/IMG_1446.PNG'}}},queenight:{marca:'Queenight',precio:22000,refs:{'11':{codigo:'010504048',img:'imagenes/IMG_1447.PNG'},'07':{codigo:'010504044',img:'imagenes/IMG_1448.PNG'},'03':{codigo:'010504040',img:'imagenes/IMG_1449.PNG'}}}};
@@ -58,7 +83,7 @@ const variantes=new Map(),gruposVista=new Map();let inventarioListo=false,filtro
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))}
 function itemCodigo(codigo){
- const v=String(codigo||'').trim().toUpperCase();
+ const raw=String(codigo||'').trim();if(Object.hasOwn(inventario,raw))return inventario[raw];const v=raw.toUpperCase();
  if(v.startsWith('NOMBRE::'))return Object.values(inventario).find(x=>x&&String(x.nombre||'').trim().toUpperCase()===v.slice(8).trim());
  return Object.entries(inventario).find(([k,x])=>x&&[k,x.codigo,x.referencia_interna,x.codigo_barras,x.codigo_original_odoo].some(z=>String(z||'').trim().toUpperCase()===v))?.[1];
 }
@@ -70,7 +95,7 @@ function stock(v,cart=carritoActual()){
  const n=Number(it.disponible);if(!Number.isFinite(n))return null;
  return Math.max(0,Math.floor(n)-cart.filter(x=>v.multi?String(x.codigo||'')===v.codigo||coincide(x,v):coincide(x,v)).reduce((a,x)=>a+(Number(x.cantidad)||0),0));
 }
-function precio(v){return v.multi?Number(inventario[v.codigo]?.precio_venta||0):v.precio??Number(itemCodigo(v.codigo)?.precio_venta||0)}
+function precio(v){const p=v.multi?inventario[v.codigo]:itemCodigo(v.codigo);const n=Number(p?.precio_venta);return Number.isFinite(n)&&n>0?n:0}
 function definirGrupo(id,nombre,categoria,logo,vs,sub=''){
  gruposVista.set(id,{id,nombre,categoria,logo,vs,sub});vs.forEach((v,i)=>{v.id=id+'-'+i;v.grupo=id;v.cantidad=1;variantes.set(v.id,v)});
 }
@@ -82,50 +107,58 @@ moldes.forEach((m,i)=>definirGrupo('molde-'+i,m.nombre,'moldes','',[{...m,nombre
 liquidosMoldeadores.forEach((m,i)=>definirGrupo('liquido-moldeador-'+i,m.nombre,'liquido-moldeador','',[{...m,nombre:m.nombre+' '+m.ml,detalle:m.ml}]));
 function fotoHtml(v){return '<button type="button" class="ver-foto" aria-haspopup="dialog" aria-label="Ampliar '+esc(v.nombre)+'"><img loading="lazy" src="'+esc(v.img)+'" alt="'+esc(v.nombre)+'"><span class="zoom-indicador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg> Zoom</span></button>'}
 function varianteHtml(v,cart,solo){
- const s=stock(v,cart);if(s===0||(!solo&&s===null))return '';
+ const s=stock(v,cart);if(s===0||(!solo&&s===null))return '';const precioValido=Number.isFinite(precio(v))&&precio(v)>0;
  const q=s===null?1:Math.max(1,Math.min(s,v.cantidad));v.cantidad=q;
- return '<div class="variante" id="var-'+v.id+'">'+fotoHtml(v)+'<div class="variante-info"><span class="variante-ref">'+esc(v.etiqueta||v.ref)+'</span><div class="variante-sub">'+esc(v.detalle||'')+'</div><div class="variante-precio">'+(s===null?'Precio según inventario':money(precio(v)))+'</div><div class="variante-stock '+(s===null?'no':'')+'">'+(s===null?'CÓDIGO NO ENCONTRADO':'● '+s+' disponible'+(s===1?'':'s'))+'</div><div class="compra-variante"><div class="paso-cantidad"><button type="button" data-v="'+v.id+'" data-a="menos" aria-label="Restar unidad" '+(s===null||q<=1?'disabled':'')+'>−</button><output>'+q+'</output><button type="button" data-v="'+v.id+'" data-a="mas" aria-label="Sumar unidad" '+(s===null||q>=s?'disabled':'')+'>+</button></div><button type="button" class="agregar-variante" data-v="'+v.id+'" data-a="agregar" '+(s===null?'disabled':'')+'>AGREGAR</button></div></div></div>';
+ return '<div class="variante" id="var-'+v.id+'">'+fotoHtml(v)+'<div class="variante-info"><span class="variante-ref">'+esc(v.etiqueta||v.ref)+'</span><div class="variante-sub">'+esc(v.detalle||'')+'</div><div class="variante-precio">'+(s===null||!precioValido?'Precio por confirmar':money(precio(v)))+'</div><div class="variante-stock '+(s===null?'no':'')+'">'+(s===null?'CÓDIGO NO ENCONTRADO':'● '+s+' disponible'+(s===1?'':'s'))+'</div><div class="compra-variante"><div class="paso-cantidad"><button type="button" data-v="'+v.id+'" data-a="menos" aria-label="Restar unidad" '+(s===null||q<=1?'disabled':'')+'>−</button><output>'+q+'</output><button type="button" data-v="'+v.id+'" data-a="mas" aria-label="Sumar unidad" '+(s===null||q>=s?'disabled':'')+'>+</button></div><button type="button" class="agregar-variante" data-v="'+v.id+'" data-a="agregar" '+(s===null||!precioValido?'disabled':'')+'>AGREGAR AL PEDIDO</button></div></div></div>';
 }
 
 const multiSelection=new Map();
-function multiGroupHtml(g,cart){
- const available=g.vs.filter(v=>stock(v,cart)>0&&Number.isFinite(precio(v))&&precio(v)>0).sort((a,b)=>a.order-b.order);
- if(!available.length)return '';
- const chosen=multiSelection.get(g.id)||{},tones=[...new Set(available.map(v=>v.tone))];
- const tone=tones.includes(chosen.tone)?chosen.tone:tones[0],sizes=[...new Set(available.filter(v=>v.tone===tone).map(v=>v.size))],size=sizes.includes(chosen.size)?chosen.size:sizes[0];
- const v=available.find(v=>v.tone===tone&&v.size===size),s=stock(v,cart);multiSelection.set(g.id,{tone,size});v.cantidad=Math.max(1,Math.min(s,v.cantidad||1));
+function toneOf(v){return String(v.multi?v.tone:v.etiqueta||v.ref)}
+function sizeOf(v){if(v.multi)return String(v.size);const d=String(v.detalle||'');if(/TUBO|POTE/i.test(d))return d;const n=itemCodigo(v.codigo)?.nombre||'';const m=n.match(/\b(\d+(?:[.,]\d+)?)\s*(ML|GR|G)\b/i);return m?m[1]+' '+(m[2].toUpperCase()==='ML'?'ml':'g'):d}
+function availableVariants(g,cart){return g.vs.filter(v=>stock(v,cart)>0&&Number.isFinite(precio(v))&&precio(v)>0).sort((a,b)=>(a.order??0)-(b.order??0))}
+function brandCardHtml(g,cart){
+ const available=availableVariants(g,cart);if(!available.length)return '';
+ const chosen=multiSelection.get(g.id)||{},tones=[...new Set(available.map(toneOf))];
+ const tone=tones.includes(chosen.tone)?chosen.tone:tones[0],matching=available.filter(v=>toneOf(v)===tone),sizes=[...new Set(matching.map(sizeOf))],size=sizes.includes(chosen.size)?chosen.size:sizes[0];
+ const v=matching.find(v=>sizeOf(v)===size),s=stock(v,cart);multiSelection.set(g.id,{tone,size});v.cantidad=Math.max(1,Math.min(s,v.cantidad||1));
  const buttons=(values,current,key)=>values.map(z=>'<button type="button" class="multi-chip '+(z===current?'activo':'')+'" data-multi="'+esc(g.id)+'" data-key="'+key+'" data-choice="'+esc(z)+'" aria-pressed="'+(z===current)+'">'+esc(z)+'</button>').join('');
- return '<article class="marca producto-filtro '+(filtroActual!=='todos'&&filtroActual!=='polygel'?'oculto':'')+'" data-categoria="polygel" id="grupo-'+g.id+'"><h3>'+esc(g.nombre)+'</h3><div class="multi-catalog"><div class="multi-carta '+(v.pastel?'multi-rosa':'')+'">'+fotoHtml({...v,nombre:g.nombre+' · Carta de tonos'})+'</div><div class="multi-info"><strong>Selecciona la referencia</strong><div class="multi-chips">'+buttons(tones,tone,'tone')+'</div><strong>Selecciona la presentación</strong><div class="multi-chips">'+buttons(sizes,size,'size')+'</div><div class="variante" id="var-'+v.id+'"><div class="variante-info"><span class="variante-ref">REF. '+esc(tone)+' · '+esc(size)+'</span><div class="variante-precio">'+money(precio(v))+'</div><div class="variante-stock">● '+s+' disponible'+(s===1?'':'s')+'</div><div class="compra-variante"><div class="paso-cantidad"><button type="button" data-v="'+v.id+'" data-a="menos" aria-label="Restar unidad" '+(v.cantidad<=1?'disabled':'')+'>−</button><output>'+v.cantidad+'</output><button type="button" data-v="'+v.id+'" data-a="mas" aria-label="Sumar unidad" '+(v.cantidad>=s?'disabled':'')+'>+</button></div><button type="button" class="agregar-variante" data-v="'+v.id+'" data-a="agregar">AGREGAR</button></div></div></div></div></div></article>';
+ const caption=g.multi?g.nombre+' · Carta de tonos':v.nombre;
+ return '<article class="marca marca-polygel producto-filtro" data-categoria="polygel" id="grupo-'+esc(g.id)+'"><div class="marca-cabecera">'+(g.logo?'<img class="logo-marca" src="'+esc(g.logo)+'" alt="">':'')+'<h3>'+esc(g.nombre)+'</h3><span class="marca-opciones">'+tones.length+' tono'+(tones.length===1?'':'s')+' disponible'+(tones.length===1?'':'s')+'</span></div><div class="carta-foto '+(v.pastel?'carta-rosa':'')+'">'+fotoHtml({...v,nombre:caption})+'</div><div class="marca-selector"><div class="selector-grupo"><span class="selector-etiqueta">REFERENCIA / TONO</span><div class="multi-chips">'+buttons(tones,tone,'tone')+'</div></div>'+(sizes.some(Boolean)?'<div class="selector-grupo"><span class="selector-etiqueta">PRESENTACIÓN</span><div class="multi-chips">'+buttons(sizes.filter(Boolean),size,'size')+'</div></div>':'')+'</div><div class="compra-panel variante" id="var-'+esc(v.id)+'"><div class="variante-info"><div class="compra-resumen"><div><span class="ref-elegida">REF. '+esc(tone)+(size?' · '+esc(size):'')+'</span><div class="variante-precio">'+money(precio(v))+'</div></div><div class="variante-stock">'+s+' disponible'+(s===1?'':'s')+'</div></div><div class="compra-variante"><div class="paso-cantidad"><button type="button" data-v="'+esc(v.id)+'" data-a="menos" aria-label="Restar unidad" '+(v.cantidad<=1?'disabled':'')+'>−</button><output>'+v.cantidad+'</output><button type="button" data-v="'+esc(v.id)+'" data-a="mas" aria-label="Sumar unidad" '+(v.cantidad>=s?'disabled':'')+'>+</button></div><button type="button" class="agregar-variante" data-v="'+esc(v.id)+'" data-a="agregar">AGREGAR AL PEDIDO</button></div></div></div></article>';
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-multi]');if(!b)return;const g=gruposVista.get(b.dataset.multi);if(!g?.multi)return;const state=multiSelection.get(g.id)||{};if(b.dataset.key==='tone')state.tone=b.dataset.choice;else if(b.dataset.key==='size')state.size=b.dataset.choice;multiSelection.set(g.id,state);render()});
-function grupoHtml(g,cart){if(g.multi)return multiGroupHtml(g,cart);
- const solo=g.categoria!=='polygel',filas=g.vs.map(v=>varianteHtml(v,cart,solo)).join('');
- if(!filas)return '';
- return '<article class="marca producto-filtro '+(solo?'molde-card ':'')+(filtroActual!=='todos'&&filtroActual!==g.categoria?'oculto':'')+'" data-categoria="'+g.categoria+'" id="grupo-'+g.id+'">'+(g.logo?'<img class="logo-marca" src="'+g.logo+'" alt="">':'')+'<h3>'+esc(g.nombre)+'</h3>'+(g.sub?'<div class="chics-precios">'+esc(g.sub)+'</div>':'')+'<div class="variantes">'+filas+'</div></article>';
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-multi]');if(!b||b.disabled)return;const g=gruposVista.get(b.dataset.multi);if(!g||g.categoria!=='polygel')return;const state=multiSelection.get(g.id)||{};if(b.dataset.key==='tone')state.tone=b.dataset.choice;else if(b.dataset.key==='size')state.size=b.dataset.choice;multiSelection.set(g.id,state);render();const next=[...document.querySelectorAll('button[data-multi]')].find(z=>z.dataset.multi===b.dataset.multi&&z.dataset.key===b.dataset.key&&z.dataset.choice===b.dataset.choice);next?.focus({preventScroll:true})});
+function grupoHtml(g,cart){
+ if(g.categoria==='polygel')return brandCardHtml(g,cart);
+ const filas=g.vs.map(v=>varianteHtml(v,cart,true)).join('');if(!filas)return '';
+ return '<article class="marca producto-filtro molde-card" data-categoria="'+esc(g.categoria)+'" id="grupo-'+esc(g.id)+'"><h3>'+esc(g.nombre)+'</h3><div class="variantes">'+filas+'</div></article>';
 }
 function render(){
  if(!inventarioListo)return;
- const cart=carritoActual(),gs=[...gruposVista.values()],orden=['muna','canm','chics','mara','queenight'];
- $('productos-polygel').innerHTML=[...orden.map(id=>gruposVista.get(id)),...gs.filter(g=>g.categoria==='polygel'&&!orden.includes(g.id))].map(g=>grupoHtml(g,cart)).join('');
- $('productos-moldes').innerHTML=gs.filter(g=>g.categoria==='moldes').map(g=>grupoHtml(g,cart)).join('');
- $('productos-liquido-moldeador').innerHTML=gs.filter(g=>g.categoria==='liquido-moldeador').map(g=>grupoHtml(g,cart)).join('');
+ const cart=carritoActual(),gs=[...gruposVista.values()],orden=['muna','canm','chics','mara','queenight','ilu'];
+ const rank=g=>orden.includes(g.id)?orden.indexOf(g.id):orden.length;
+ for(const cat of ['polygel','moldes','liquido-moldeador']){
+  const groups=gs.filter(g=>g.categoria===cat).sort((a,b)=>rank(a)-rank(b));
+  const cards=groups.map(g=>grupoHtml(g,cart)).filter(Boolean);
+  $('productos-'+cat).innerHTML=cards.join('');
+  $('contador-'+cat).textContent=cards.length+' '+(cat==='polygel'?'marca'+(cards.length===1?'':'s'):'producto'+(cards.length===1?'':'s'));
+  $('bloque-'+cat).hidden=!cards.length||(filtroActual!=='todos'&&filtroActual!==cat);
+ }
  actualizarAviso();
 }
-window.BellaCatalogIntegrate=async function(rows,B){const inv=await B.inventory(),left=[];for(const row of rows){const f=row.filter_values||{},p=inv[row.code];if(f.multi_group){if(!p||!f.multi_tone||!f.multi_size||!/^[-a-f0-9]{36}$/i.test(f.multi_group))continue;const id='multi-'+f.multi_group;let g=gruposVista.get(id);if(!g){definirGrupo(id,f.multi_name||'Polygel','polygel','',[]);g=gruposVista.get(id);g.multi=true}const v={id:id+'-'+row.id,grupo:id,multi:true,order:Number(f.multi_order)||0,pastel:row.pastel,tone:String(f.multi_tone),size:String(f.multi_size),nombre:row.title,ref:String(f.multi_tone)+' · '+String(f.multi_size),codigo:row.code,img:B.media(row.image_path),cantidad:1};g.vs.push(v);variantes.set(v.id,v);continue}if(!p||!['polygel','moldes','liquido-moldeador'].includes(f.cat)){left.push(row);continue}const old=[...variantes.values()].find(v=>v.codigo===row.code);if(old){old.img=B.media(row.image_path);continue}const n=B.norm(row.title),brand=['muna','canm','chics','mara','queenight','ilu'].find(b=>n.includes(b.toUpperCase()));const ref=row.title.match(/\bREF\.?\s+(.+)$/i)?.[1]||row.reference||row.code;const v={nombre:row.title,ref,codigo:row.code,img:B.media(row.image_path),detalle:row.title.match(/\b\d+\s*(?:G|ML|PCS)\b/i)?.[0]||'',precio:Number(p.precio_venta)||0};if(f.cat==='polygel'){if(brand==='ilu'&&!gruposVista.has('ilu'))definirGrupo('ilu','Polygel ILU','polygel','',[]);const g=gruposVista.get(brand);if(!g){left.push(row);continue}v.id=g.id+'-bs-'+row.id;v.grupo=g.id;v.cantidad=1;g.vs.push(v);variantes.set(v.id,v)}else definirGrupo('bs-'+row.id,row.title,f.cat,'',[v])}if(inventarioListo)render();return left;};
+window.BellaCatalogIntegrate=async function(rows,B){const inv=await B.inventory(),left=[];for(const row of rows){const f=row.filter_values||{},p=inv[row.code];if(f.multi_group){if(!p||!f.multi_tone||!f.multi_size||!/^[-a-f0-9]{36}$/i.test(f.multi_group))continue;const id='multi-'+f.multi_group;let g=gruposVista.get(id);if(!g){definirGrupo(id,f.multi_name||'Polygel','polygel','',[]);g=gruposVista.get(id);g.multi=true}const v={id:id+'-'+row.id,grupo:id,multi:true,order:Number(f.multi_order)||0,pastel:row.pastel,tone:String(f.multi_tone),size:String(f.multi_size),nombre:row.title,ref:String(f.multi_tone)+' · '+String(f.multi_size),codigo:row.code,img:B.media(row.image_path),cantidad:1};g.vs.push(v);variantes.set(v.id,v);continue}if(!p||!['polygel','moldes','liquido-moldeador'].includes(f.cat)){left.push(row);continue}const old=[...variantes.values()].find(v=>v.codigo===row.code||itemCodigo(v.codigo)===p);if(old){old.img=B.media(row.image_path);old.pastel=row.pastel;continue}const n=B.norm(row.title),brand=['muna','canm','chics','mara','queenight','ilu'].find(b=>n.includes(b.toUpperCase()));const ref=row.title.match(/\bREF\.?\s+(.+)$/i)?.[1]||row.reference||row.code;const v={nombre:row.title,ref,codigo:row.code,img:B.media(row.image_path),pastel:row.pastel,detalle:row.title.match(/\b\d+\s*(?:G|ML|PCS)\b/i)?.[0]||'',precio:Number(p.precio_venta)||0};if(f.cat==='polygel'){if(brand==='ilu'&&!gruposVista.has('ilu'))definirGrupo('ilu','Polygel ILU','polygel','',[]);const g=gruposVista.get(brand);if(!g){left.push(row);continue}v.id=g.id+'-bs-'+row.id;v.grupo=g.id;v.cantidad=1;g.vs.push(v);variantes.set(v.id,v)}else definirGrupo('bs-'+row.id,row.title,f.cat,'',[v])}inventario=inv;inventarioListo=true;render();return left;};
 function actualizarAviso(){
  const cart=carritoActual();
- const visibles=[...gruposVista.values()].some(g=>(filtroActual==='todos'||g.categoria===filtroActual)&&g.vs.some(v=>{const s=stock(v,cart);return s>0||(g.categoria!=='polygel'&&s===null)}));
+ const visibles=['polygel','moldes','liquido-moldeador'].some(cat=>!$('bloque-'+cat).hidden);
  $('avisoInventario').textContent=visibles?'':'No hay productos disponibles en esta categoría por el momento.';
 }
 function actualizarFila(v){
  const fila=$('var-'+v.id),s=stock(v);if(!fila)return;
- if(s===0&&v.multi){render();return}if(s===0){fila.remove();const g=$('grupo-'+v.grupo);if(g&&!g.querySelector('.variante'))g.remove();actualizarAviso();return}
+ if(s===0){render();return}
  v.cantidad=Math.max(1,Math.min(s??1,v.cantidad));fila.querySelector('output').textContent=v.cantidad;
  fila.querySelector('[data-a="menos"]').disabled=s===null||v.cantidad<=1;fila.querySelector('[data-a="mas"]').disabled=s===null||v.cantidad>=s;
- fila.querySelector('.variante-stock').textContent=s===null?'CÓDIGO NO ENCONTRADO':'● '+s+' disponible'+(s===1?'':'s');
+ fila.querySelector('.variante-stock').textContent=s===null?'CÓDIGO NO ENCONTRADO':s+' disponible'+(s===1?'':'s');
 }
 function guardar(v){
- const c=carritoActual(),s=stock(v,c);if(s===null||s<=0)return false;
+ const c=carritoActual(),s=stock(v,c);if(s===null||s<=0||!Number.isFinite(precio(v))||precio(v)<=0)return false;
  const q=Math.max(1,Math.min(s,Math.floor(v.cantidad)||1)),ex=c.find(x=>coincide(x,v));
  if(ex)ex.cantidad=(Number(ex.cantidad)||0)+q;
  else c.push({key:clave(v),nombre:v.nombre,referencia:v.ref,codigo:v.codigo,precio:precio(v),imagen:v.img,cantidad:q});
@@ -136,11 +169,11 @@ function avisoPedido(texto){const el=$('toastPolygel');el.textContent=texto;el.c
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-v]');if(!b||b.disabled||!inventarioListo)return;
  const v=variantes.get(b.dataset.v);if(!v)return;
- if(b.dataset.a==='agregar'){if(guardar(v)){if(v.multi)render();else actualizarFila(v);avisoPedido('Agregado a tu pedido 💗')}else avisoPedido('No hay más unidades disponibles');return}
+ if(b.dataset.a==='agregar'){if(guardar(v)){render();avisoPedido('Agregado a tu pedido 💗')}else avisoPedido('No hay más unidades disponibles');return}
  const s=stock(v);if(s===null||s<=0)return;
  v.cantidad=Math.max(1,Math.min(s,v.cantidad+(b.dataset.a==='mas'?1:-1)));actualizarFila(v);
 });
-function filtrarProductos(f,b){filtroActual=f;document.querySelectorAll('.filtro-btn').forEach(x=>x.classList.toggle('activo',x===b));document.querySelectorAll('.producto-filtro').forEach(x=>x.classList.toggle('oculto',f!=='todos'&&x.dataset.categoria!==f));if(inventarioListo)actualizarAviso()}
+function filtrarProductos(f,b){filtroActual=f;document.querySelectorAll('.filtro-btn').forEach(x=>{x.classList.toggle('activo',x===b);x.setAttribute('aria-pressed',String(x===b))});if(inventarioListo)render()}
 window.addEventListener('storage',e=>{if(e.key==='bellaShopCarrito'||e.key===null)render()});
 window.addEventListener('pageshow',()=>{if(inventarioListo)render()});
 fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Inventario no disponible');return r.json()}).then(d=>{if(!d||!d.productos||typeof d.productos!=='object')throw Error('Inventario inválido');inventario=d.productos;inventarioListo=true;render()}).catch(e=>{$('avisoInventario').textContent='No pudimos consultar el inventario. Recarga la página para intentarlo nuevamente.';console.error(e)});
@@ -178,7 +211,7 @@ fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=
       const foto=btn.querySelector("img");
       origen=btn;zoom=1;x=y=baseW=baseH=0;img.style.width=img.style.height="0px";img.alt=foto.alt;
       document.getElementById("visor-titulo").textContent=foto.alt;
-      overflowAnterior=document.body.style.overflow;document.body.style.overflow="hidden";modal.showModal();img.src=foto.currentSrc||foto.src;pintar();requestAnimationFrame(ajustar);
+      overflowAnterior=document.body.style.overflow;document.body.style.overflow="hidden";modal.showModal();img.src=foto.currentSrc||foto.src;area.style.background=btn.closest('.carta-rosa')?'#FCDCE5':'';pintar();requestAnimationFrame(ajustar);
     }
     document.addEventListener("click",e=>{const btn=e.target.closest(".ver-foto");if(btn)abrir(btn)});
     img.addEventListener("load",ajustar);
@@ -208,5 +241,5 @@ fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=
     if(window.ResizeObserver)new ResizeObserver(ajustar).observe(area);else window.addEventListener("resize",ajustar);
   })();
   </script><script defer src="../catalogo-common.js?v=filtros-1"></script>
-<script defer src="../catalogo-public.js?v=multi-1"></script>
+<script defer src="../catalogo-public.js?v=polygel-orden-1"></script>
 </body></html>
