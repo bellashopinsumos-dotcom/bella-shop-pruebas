@@ -144,6 +144,7 @@ function render(){
  return '<article class="marca" id="grupo-'+g.id+'"><img class="logo-marca" src="'+g.logo+'" alt=""><h3>'+esc(g.nombre)+'</h3>'+(g.nota?'<div class="stock-compartido">'+esc(g.nota)+'</div>':'')+'<div class="variantes">'+vs.map(v=>varianteHtml(v,cart)).join('')+'</div></article>';
  }).join('');
 }
+window.BellaCatalogIntegrate=async function(rows,B){const inv=await B.inventory(),left=[];for(const row of rows){const p=inv[row.code];if(!p){left.push(row);continue}const n=B.norm(row.title),brand=['latin','cloe','american','canm','muna'].find(b=>n.includes(b.toUpperCase())),g=gruposVista.find(g=>g.id===brand);if(!g){left.push(row);continue}const existing=g.vs.filter(v=>v.codigo===row.code);if(existing.length===1&&!row.variant){existing[0].img=B.media(row.image_path);existing[0].precio=Number(p.precio_venta);continue}if(existing.length){left.push(row);continue}const ref=row.title.match(/\bREF\.?\s+(.+)$/i)?.[1]||row.reference||row.code;const v={id:g.id+'-bs-'+row.id,key:'BS:'+row.code+':'+row.variant,nombre:row.title,ref,etiqueta:ref,detalle:row.title.match(/\b\d+\s*(?:G|GR)\b/i)?.[0]||'',codigo:row.code,precio:Number(p.precio_venta)||0,img:B.media(row.image_path),cantidad:1};g.vs.push(v);variantes.set(v.id,v)}if(inventarioListo)render();return left;};
 function guardar(v){
  const c=carritoActual(),s=stock(v,c);if(s===null||s<=0)return false;
  const q=Math.max(1,Math.min(s,Math.floor(v.cantidad)||1)),ex=c.find(x=>coincide(x,v));
@@ -228,6 +229,6 @@ fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=
     for(const evento of ["pointerup","pointercancel","lostpointercapture"])area.addEventListener(evento,e=>{dedos.delete(e.pointerId);estadoGesto();if(!dedos.size)area.classList.remove("arrastrando")});
     if(window.ResizeObserver)new ResizeObserver(ajustar).observe(area);else window.addEventListener("resize",ajustar);
   })();
-  </script><script defer src="../catalogo-common.js"></script>
-<script defer src="../catalogo-public.js"></script>
+  </script><script defer src="../catalogo-common.js?v=filtros-1"></script>
+<script defer src="../catalogo-public.js?v=filtros-1"></script>
 </body></html>

@@ -99,6 +99,7 @@ function render(){
  $('productos-liquido-moldeador').innerHTML=gs.filter(g=>g.categoria==='liquido-moldeador').map(g=>grupoHtml(g,cart)).join('');
  actualizarAviso();
 }
+window.BellaCatalogIntegrate=async function(rows,B){const inv=await B.inventory(),left=[];for(const row of rows){const f=row.filter_values||{},p=inv[row.code];if(!p||!['polygel','moldes','liquido-moldeador'].includes(f.cat)){left.push(row);continue}const old=[...variantes.values()].find(v=>v.codigo===row.code);if(old){old.img=B.media(row.image_path);continue}const n=B.norm(row.title),brand=['muna','canm','chics','mara','queenight'].find(b=>n.includes(b.toUpperCase()));const ref=row.title.match(/\bREF\.?\s+(.+)$/i)?.[1]||row.reference||row.code;const v={nombre:row.title,ref,codigo:row.code,img:B.media(row.image_path),detalle:row.title.match(/\b\d+\s*(?:G|ML|PCS)\b/i)?.[0]||'',precio:Number(p.precio_venta)||0};if(f.cat==='polygel'){const g=gruposVista.get(brand);if(!g){left.push(row);continue}v.id=g.id+'-bs-'+row.id;v.grupo=g.id;v.cantidad=1;g.vs.push(v);variantes.set(v.id,v)}else definirGrupo('bs-'+row.id,row.title,f.cat,'',[v])}if(inventarioListo)render();return left;};
 function actualizarAviso(){
  const cart=carritoActual();
  const visibles=[...gruposVista.values()].some(g=>(filtroActual==='todos'||g.categoria===filtroActual)&&g.vs.some(v=>{const s=stock(v,cart);return s>0||(g.categoria!=='polygel'&&s===null)}));
@@ -194,6 +195,6 @@ fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=
     for(const evento of ["pointerup","pointercancel","lostpointercapture"])area.addEventListener(evento,e=>{dedos.delete(e.pointerId);estadoGesto();if(!dedos.size)area.classList.remove("arrastrando")});
     if(window.ResizeObserver)new ResizeObserver(ajustar).observe(area);else window.addEventListener("resize",ajustar);
   })();
-  </script><script defer src="../catalogo-common.js"></script>
-<script defer src="../catalogo-public.js"></script>
+  </script><script defer src="../catalogo-common.js?v=filtros-1"></script>
+<script defer src="../catalogo-public.js?v=filtros-1"></script>
 </body></html>

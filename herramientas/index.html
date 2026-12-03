@@ -1654,6 +1654,7 @@ function crearProducto(cfg){
    img.loading='lazy';
    // El nombre de archivo cambia con el color; la referencia real no cambia.
    function cambiarImagen(archivoImagen){
+     if(/^https:\/\/xpnfdyfnaromfwkontid\.supabase\.co\/storage\/v1\/object\/public\/bellashop-catalogo\//.test(archivoImagen)){img.onerror=()=>foto.replaceChildren(elemento('span','sin-foto','Imagen pendiente'));img.src=archivoImagen;return;}
      const archivo=archivoImagen.split('/').map(encodeURIComponent).join('/');
      const urlPagina='/bella-shop-pruebas/herramientas/'+archivo;
      const urlRespaldo='https://raw.githubusercontent.com/bellashopinsumos-dotcom/bella-shop-pruebas/main/herramientas/'+archivo;
@@ -1855,9 +1856,10 @@ async function iniciar(){
   mostrar();
  }
 }
-iniciar();
+const iniciarHerramientasPromesa=iniciar();
+window.BellaCatalogIntegrate=async function(rows,B){await iniciarHerramientasPromesa;const left=[],inv=await B.inventory();for(const row of rows){const p=inv[row.code],tipo=row.filter_values?.herramienta;if(!p||!tipo||!ORDEN_FILTROS.includes(tipo)){left.push(row);continue}const existing=HERRAMIENTAS.find(x=>String(x.codigo)===row.code||String(x.codigo_barras)===row.code);if(existing){if(existing.variantes?.length||row.variant){left.push(row);continue}existing.imagen=B.media(row.image_path);continue}HERRAMIENTAS.push({codigo:row.code,codigo_barras:p.codigo_barras||row.code,referencia:p.referencia_interna||row.code,nombre:row.title,tipo,imagen:B.media(row.image_path)})}crearFiltros();mostrar();return left};
 </script>
-<script defer src="../catalogo-common.js"></script>
-<script defer src="../catalogo-public.js"></script>
+<script defer src="../catalogo-common.js?v=filtros-1"></script>
+<script defer src="../catalogo-public.js?v=filtros-1"></script>
 </body>
 </html>

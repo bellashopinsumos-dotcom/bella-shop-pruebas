@@ -147,7 +147,9 @@ function render(){contenedor.innerHTML='';const ordenado=CATALOGO.map((cfg,i)=>{
 document.querySelectorAll('.filtro').forEach(b=>b.onclick=()=>{consultaInicial='';document.querySelectorAll('.filtro').forEach(x=>x.classList.remove('activo'));b.classList.add('activo');filtroActual=b.dataset.filtro;filtrar()});
 fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{inventario=d.productos||d||{};render()}).catch(()=>render());
 </script>
-<script defer src="../catalogo-common.js"></script>
-<script defer src="../catalogo-public.js"></script>
+<script defer src="../catalogo-common.js?v=filtros-1"></script>
+<script defer src="../catalogo-public.js?v=filtros-1">
+window.BellaCatalogIntegrate=async function(rows,B){const left=[];inventario=await B.inventory();for(const row of rows){const f=row.filter_values||{};if(!f.filtro||!inventario[row.code]){left.push(row);continue}const existing=CATALOGO.find(x=>String(x.lookupRef||x.ref)===row.code);if(existing){if(existing.variantes?.length){left.push(row);continue}existing.imagenes=[B.media(row.image_path)];continue}CATALOGO.push({ref:B.htmlSafe(row.code),lookupRef:row.code,nombre:B.htmlSafe(row.title),tipo:B.htmlSafe(f.filtro.replace(/-/g,' ')),categoria:f.filtro,imagenes:[B.media(row.image_path)]})}render();return left;};
+</script>
 </body>
 </html>
