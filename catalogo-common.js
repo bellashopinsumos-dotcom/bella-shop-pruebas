@@ -10,5 +10,18 @@ async function rows(category,token){let all=[];for(let off=0;;off+=500){let q=ne
 function el(t,cls,txt){const e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
 function originalURL(path){try{const u=new URL(path,root);return u.origin===root.origin&&u.pathname.startsWith(root.pathname)?decodeURIComponent(u.pathname):''}catch{return ''}}
-window.BellaCatalog={root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL};
+const filterLabels={ml:'Presentación',cat:'Categoría',tipo:'Tipo',forma:'Forma',color:'Color',filtro:'Tipo de producto',conexion:'Conexión',watts:'Potencia',rpm:'RPM','tipo-lampara':'Tipo de lámpara',herramienta:'Tipo de herramienta'};
+const allFilter=v=>/^(todos?|todas?|all|menor|mayor)$/i.test(String(v));
+const filterCache=new Map();
+function scanFilters(doc,source='',page=''){
+ const groups=new Map();function add(k,v,t){if(!filterLabels[k]||!v||allFilter(v)||k==='forma'&&v==='color')return;if(!groups.has(k))groups.set(k,new Map());groups.get(k).set(String(v),String(t).trim()||String(v))}
+ for(const b of doc.querySelectorAll('button')){for(const k of ['ml','cat','tipo','forma','color','filtro'])if(b.dataset[k])add(k,b.dataset[k],b.textContent);const m=b.getAttribute('onclick')?.match(/filtrarProductos\(['"]([^'"]+)['"]/);if(m)add('cat',m[1],b.textContent)}
+ for(const s of doc.querySelectorAll('select[id]'))if(['conexion','watts','rpm','tipo-lampara'].includes(s.id))for(const o of s.options)add(s.id,o.value,o.textContent);
+ if(page==='herramientas/index.html'){const i=source.indexOf('const HERRAMIENTAS = ['),e=source.indexOf('\n];',i);if(i>=0&&e>i){try{for(const x of JSON.parse(source.slice(i+'const HERRAMIENTAS = '.length,e+2)))if(x.tipo)add('herramienta',x.tipo,x.tipo)}catch{}}}
+ return [...groups].map(([key,m])=>({key,label:filterLabels[key],options:[...m].map(([value,label])=>({value,label})),required:['ml','cat','tipo','filtro','herramienta','forma'].includes(key)}))
+}
+async function categoryFilters(page){if(!categories.includes(page))return [];if(!filterCache.has(page))filterCache.set(page,fetch(new URL(page,root),{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('No se pudieron consultar los filtros');return r.text()}).then(s=>scanFilters(new DOMParser().parseFromString(s,'text/html'),s,page)).catch(e=>{filterCache.delete(page);throw e}));return filterCache.get(page)}
+function suggestedFilter(g,title){const n=norm(title).replace(/[^A-Z0-9]/g,'');if(g.key==='ml'){const m=String(title).match(/\b(\d+(?:[.,]\d+)?)\s*ML\b/i);if(m&&g.options.some(o=>o.value===m[1]))return m[1]}const matches=g.options.filter(o=>{const v=norm(o.label).replace(/[^A-Z0-9]/g,'');return v.length>=4&&n.includes(v)});return matches.length===1?matches[0].value:''}
+const htmlSafe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.BellaCatalog={root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter};
 })();

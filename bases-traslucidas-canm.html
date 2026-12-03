@@ -1941,7 +1941,7 @@
         return Number(a.classList.contains("agotado")) - Number(b.classList.contains("agotado"));
       });
       ordenadas.forEach(tarjeta => {
-        const ml = tarjeta.dataset.ref.match(/(8|15)\s*ml$/i)?.[1];
+        const ml = tarjeta.dataset.ml || tarjeta.dataset.ref.match(/(8|15)\s*ml$/i)?.[1];
         tarjeta.hidden = presentacionActiva !== "todos" && presentacionActiva !== ml;
         cuadriculaBases.appendChild(tarjeta);
       });
@@ -1963,7 +1963,7 @@
         const producto=productoInventarioDeTarjeta({dataset:{codigoOdoo:row.code}});
         const nombre=String(row.title||producto?.nombre||row.code);
         const nombreInv=String(producto?.nombre||nombre);
-        const ml=(nombreInv.match(/\b(8|15)\s*ML\b/i)||nombre.match(/\b(8|15)\s*ML\b/i))?.[1];
+        const ml=['8','15'].includes(row.filter_values?.ml)?row.filter_values.ml:(nombreInv.match(/\b(8|15)\s*ML\b/i)||nombre.match(/\b(8|15)\s*ML\b/i))?.[1];
         if(!ml){remaining.push(row);continue}
         const refVisible=nombre.match(/\bREF\.?\s*[:\-]?\s+(.+)$/i)?.[1]?.trim() || (row.reference&&row.reference!==row.code&&!/^\d{8,}$/.test(row.reference)?row.reference:nombre);
         const tono=refVisible.replace(/\s+(8|15)\s*ML$/i,'').trim().toUpperCase();
@@ -1971,7 +1971,7 @@
         const existentes=tarjetasBases.filter(t=>t.dataset.codigoOdoo===row.code);
         const existente=existentes.find(t=>!row.variant||normalizarTexto(t.dataset.ref).includes(normalizarTexto(row.variant)));
         const tarjeta=existente||template.cloneNode(true);
-        tarjeta.dataset.bsMediaId=row.id;tarjeta.dataset.codigoOdoo=row.code;
+        tarjeta.dataset.bsMediaId=row.id;tarjeta.dataset.codigoOdoo=row.code;tarjeta.dataset.ml=ml;
         const wrap=tarjeta.querySelector('.producto-imagen-wrap'),img=wrap.querySelector('img');
         const previous=existente?img.src:'';
         wrap.classList.toggle('fondo-catalogo-pastel',!!row.pastel);
@@ -1987,7 +1987,7 @@
           cuadriculaBases.append(tarjeta);tarjetasBases.push(tarjeta);prepararTarjeta(tarjeta);
           document.dispatchEvent(new CustomEvent('bella:zoom-producto',{detail:img}));
         }
-        if(inventarioListo)actualizarTarjeta(tarjeta);
+        if(inventarioListo)actualizarTarjeta(tarjeta);else{tarjeta.classList.add('agotado');tarjeta.querySelector('.contenido-disponible').style.display='none';tarjeta.querySelector('.contenido-agotado').style.display='';tarjeta.querySelector('.contenido-agotado').textContent='INVENTARIO NO DISPONIBLE';}
       }
       organizarBases();
       const q=new URLSearchParams(location.search).get('bsq');
@@ -2104,7 +2104,7 @@
   </script>
 
 
-<script defer src="catalogo-common.js"></script>
-<script defer src="catalogo-public.js?v=integrado-1"></script>
+<script defer src="catalogo-common.js?v=filtros-1"></script>
+<script defer src="catalogo-public.js?v=filtros-1"></script>
 </body>
 </html>
