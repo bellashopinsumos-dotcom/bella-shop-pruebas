@@ -230,6 +230,19 @@
       line-height: 1.6;
     }
 
+    .buscador-tonos-canm { max-width: 640px; margin: 0 auto 28px; }
+    .buscador-tonos-canm label { display:block; font-size: 14px; font-weight: 700; color:#684650; margin:0 0 8px; }
+    .buscador-tonos-campo { display:flex; align-items:center; gap:12px; padding: 4px 14px; background:#fff; border:1px solid #eac4d3; border-radius: 16px; box-shadow:0 5px 18px rgba(96,42,61,.06); }
+    .buscador-tonos-campo:focus-within { border-color:#ca7195; outline:2px solid #f6d8e4; }
+    .buscador-tonos-campo svg { flex-shrink:0; color:#b85a81; }
+    .buscador-tonos-campo input { width:100%; min-width:0; border:0; background:transparent; outline:none; padding:12px 0; font:inherit; font-size:16px; color:#382b30; }
+    .buscador-tonos-campo input::-webkit-search-cancel-button { -webkit-appearance:none; }
+    .buscador-tonos-campo button { flex-shrink:0; border:0; border-radius:10px; padding:8px 12px; background:#fceaf1; color:#9a4569; cursor:pointer; font:inherit; font-size:13px; font-weight:650; }
+    .buscador-tonos-canm [hidden] { display:none!important; }
+    .buscador-tonos-canm .resultado-tonos { margin:9px 2px 0; color:#806870; font-size:13px; }
+    .sin-tonos-canm { padding:25px; border:1px solid #efd8e2; border-radius:16px; text-align:center; background:#fff7fa; color:#806870; margin-bottom:18px; }
+    .sin-tonos-canm[hidden], .producto-card.canm-busqueda-oculto { display:none!important; }
+
     .productos-grid {
       width: min(1120px, 100%);
       margin: 0 auto;
@@ -799,6 +812,16 @@
     <img src="imagenes/Cara logo bellashop.png" alt="" class="cara-seccion">
 
     <div class="productos-contenido">
+      <div class="buscador-tonos-canm" role="search" aria-label="Buscar tonos CANM">
+        <label for="buscarTonoCanm">Buscar tono</label>
+        <div class="buscador-tonos-campo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input id="buscarTonoCanm" type="search" placeholder="Buscar por tono, referencia o código…" autocomplete="off">
+          <button id="limpiarTonoCanm" type="button" hidden>Limpiar</button>
+        </div>
+        <p class="resultado-tonos" id="resultadoTonosCanm" role="status" aria-live="polite"></p>
+      </div>
+      <div class="sin-tonos-canm" id="sinTonosCanm" hidden>No encontramos ese tono. Prueba con otro nombre o referencia.</div>
       <div class="productos-grid saturados-grid">
 
         <article class="producto-card" data-ref="HUELLA DEL DESIERTO" data-codigo-odoo="85" data-precio="17000" data-nombre="Color Gel CANM 8 ml">
@@ -1905,7 +1928,35 @@
       botonAgregar.addEventListener("click", () => agregarProducto(tarjeta));
     });
 
-    cargarInventario();
+    const buscarTonoCanm=document.getElementById('buscarTonoCanm');
+    const limpiarTonoCanm=document.getElementById('limpiarTonoCanm');
+    const resultadoTonosCanm=document.getElementById('resultadoTonosCanm');
+    const sinTonosCanm=document.getElementById('sinTonosCanm');
+    function filtrarTonosCanm(){
+      const q=normalizarTexto(buscarTonoCanm.value),compacto=q.replace(/\s+/g,'');
+      const palabras=q.split(/\s+/).filter(Boolean);
+      let visibles=0;
+      const tarjetas=document.querySelectorAll('.productos-grid .producto-card');
+      tarjetas.forEach(t=>{
+        const p=inventarioListo?productoInventarioDeTarjeta(t):null;
+        const texto=normalizarTexto([t.dataset.ref,t.dataset.codigoOdoo,t.dataset.nombre,t.querySelector('.producto-ref')?.textContent,t.querySelector('.producto-tipo')?.textContent,p?.nombre,p?.codigo,p?.codigo_barras,p?.referencia_interna,p?.codigo_original_odoo].filter(Boolean).join(' '));
+        const coincide=!q||palabras.every(w=>texto.includes(w))||texto.replace(/\s+/g,'').includes(compacto);
+        t.classList.toggle('canm-busqueda-oculto',!coincide);if(coincide)visibles++;
+      });
+      limpiarTonoCanm.hidden=!buscarTonoCanm.value;
+      sinTonosCanm.hidden=visibles!==0||!q;
+      resultadoTonosCanm.textContent=q?visibles+' de '+tarjetas.length+' tonos encontrados':tarjetas.length+' tonos en la carta';
+    }
+    buscarTonoCanm.addEventListener('input',filtrarTonosCanm);
+    limpiarTonoCanm.addEventListener('click',()=>{buscarTonoCanm.value='';filtrarTonosCanm();buscarTonoCanm.focus()});
+    buscarTonoCanm.addEventListener('keydown',e=>{if(e.key==='Escape'){buscarTonoCanm.value='';filtrarTonosCanm()}});
+    const consultaCanm=new URLSearchParams(location.search);
+    buscarTonoCanm.value=consultaCanm.get('bsq')||consultaCanm.get('q')||'';
+    let actualizarBusquedaPendiente=false;
+    const observerTonosCanm=new MutationObserver(()=>{if(actualizarBusquedaPendiente)return;actualizarBusquedaPendiente=true;requestAnimationFrame(()=>{actualizarBusquedaPendiente=false;filtrarTonosCanm()})});
+    document.querySelectorAll('.productos-grid').forEach(grid=>observerTonosCanm.observe(grid,{childList:true}));
+    filtrarTonosCanm();
+    cargarInventario().then(filtrarTonosCanm);
   </script>
 
 <dialog id="canmVisor" aria-labelledby="canmVisorTitulo">
