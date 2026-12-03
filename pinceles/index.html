@@ -147,5 +147,7 @@ function render(){contenedor.innerHTML='';const ordenado=CATALOGO.map((cfg,i)=>{
 document.querySelectorAll('.filtro').forEach(b=>b.onclick=()=>{consultaInicial='';document.querySelectorAll('.filtro').forEach(x=>x.classList.remove('activo'));b.classList.add('activo');filtroActual=b.dataset.filtro;filtrar()});
 fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{inventario=d.productos||d||{};render()}).catch(()=>render());
 </script>
+<script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-public.js"></script>
 </body>
 </html>

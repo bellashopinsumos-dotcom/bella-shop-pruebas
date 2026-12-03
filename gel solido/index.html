@@ -46,5 +46,7 @@ function agregar(t,g){const o=actual(t,g),stock=Number(t.dataset.stock)||0;if(t.
 function mostrar(m){const x=document.getElementById('toast');x.textContent=m;x.classList.add('mostrar');clearTimeout(window._toast);window._toast=setTimeout(()=>x.classList.remove('mostrar'),2300)}
 crear();cargar();
 </script>
+<script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-public.js"></script>
 </body>
 </html>

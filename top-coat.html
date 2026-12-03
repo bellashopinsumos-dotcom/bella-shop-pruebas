@@ -35,4 +35,6 @@ function carrito(){try{const c=JSON.parse(localStorage.getItem("bellaShopCarrito
 function agregar(a,g){const o=opcion(a,g),stock=Number(a.dataset.stock)||0;if(a.dataset.ok!=="1")return toast("Código no encontrado en inventario.");if(stock<=0)return toast("Producto temporalmente no disponible.");let n=Math.max(1,parseInt(a.querySelector(".cant").value)||1),c=carrito(),clave=g.clave+"-"+o.codigo.toLowerCase(),x=c.find(i=>i.clave===clave),actual=x?Number(x.cantidad)||0:0,disp=stock-actual;if(disp<=0)return toast("Ya tienes todas las unidades disponibles. 💕");n=Math.min(n,disp);if(x)x.cantidad=actual+n;else c.push({clave,nombre:`Top Coat ${g.marca}${o.ml?" "+o.ml:""}`,referencia:o.codigo,precio:o.precio,cantidad:n,imagen:g.imagen,tipo:"individual"});localStorage.setItem("bellaShopCarrito",JSON.stringify(c));a.querySelector(".cant").value="1";total(a,g,true);toast(`Top Coat ${g.marca} agregado a tu pedido 💕`)}
 let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("mostrar");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("mostrar"),3000)}crear();cargar();
 </script>
+<script defer src="catalogo-common.js"></script>
+<script defer src="catalogo-public.js"></script>
 </body></html>

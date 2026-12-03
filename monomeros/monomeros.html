@@ -46,5 +46,7 @@ function carrito(){try{const c=JSON.parse(localStorage.getItem('bellaShopCarrito
 function agregar(t,g){const o=opcionActual(t,g),stock=Number(t.dataset.stock)||0;if(t.dataset.encontrado!=='true')return toast('Código no encontrado en inventario.');if(stock<=0)return toast('Producto temporalmente no disponible.');const input=t.querySelector('.cantidad');let cantidad=Math.max(1,parseInt(input.value)||1),c=carrito(),clave=g.clave+'-'+String(o.codigo).toLowerCase(),ex=c.find(x=>x.clave===clave),actual=ex?Number(ex.cantidad)||0:0,disp=stock-actual;if(disp<=0)return toast('Ya tienes todas las unidades disponibles en tu pedido. 💕');cantidad=Math.min(cantidad,disp);if(ex)ex.cantidad=actual+cantidad;else c.push({clave,nombre:g.nombre+' '+o.ml,referencia:o.codigo,precio:o.precio,cantidad,imagen:'monomeros/'+g.imagen,tipo:'individual'});localStorage.setItem('bellaShopCarrito',JSON.stringify(c));input.value='1';t.querySelector('.total strong').textContent=dinero(o.precio);toast(g.nombre+' '+o.ml+' agregado 💕')}
 let tm;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('mostrar');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('mostrar'),2200)}crearTarjetas();cargarInventario();
 </script>
+<script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-public.js"></script>
 </body>
 </html>

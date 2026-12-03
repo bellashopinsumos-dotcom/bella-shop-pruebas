@@ -71,4 +71,6 @@ document.querySelectorAll('#filtroColor .filtro').forEach(b=>b.addEventListener(
 }));
 }
 async function cargar(){updateCartCount();activarFiltros();try{const r=await fetch('../inventario.json',{cache:'no-store'}),d=await r.json(),base=d.productos||d;inventario=Array.isArray(base)?base:Object.values(base||{})}catch(e){inventario=[]}render()}cargar();
-</script></body></html>
+</script><script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-public.js"></script>
+</body></html>

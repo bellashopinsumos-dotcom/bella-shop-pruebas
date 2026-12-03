@@ -64,5 +64,7 @@ window.addEventListener('storage',actualizarContador);
 fetch('../inventario.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{inventario=d.productos||d;render()}).catch(()=>render());
 actualizarContador();
 </script>
+<script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-public.js"></script>
 </body>
 </html>

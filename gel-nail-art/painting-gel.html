@@ -106,5 +106,7 @@ footer{background:#35272c;color:#f9eaf0;text-align:center;padding:28px 20px}.foo
 <script>
 (function(){var estado=document.getElementById("estadoIlu"),wrap=document.getElementById("cantidadIlu");function mostrar(p){var stock=p?Math.max(0,Number(p.disponible||0)):0;estado.className="estado show "+(stock?"ok":"zero");estado.innerHTML="<strong>"+(stock?"DISPONIBLE":"TEMPORALMENTE NO DISPONIBLE")+"</strong><div class='unidades'>Paleta Painting Gel ILU · "+stock+" unidades disponibles.</div>";if(stock)wrap.classList.add("show")}fetch("../inventario.json?actualizacion="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){mostrar((d.productos||{})["DN4749"]||null)});})();
 </script>
+<script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-public.js"></script>
 </body>
 </html>

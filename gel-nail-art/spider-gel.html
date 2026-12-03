@@ -36,4 +36,6 @@ function bind(){document.querySelectorAll(".opcion").forEach(b=>b.onclick=()=>{l
 function upd(g){let x=g.items[g.sel];document.getElementById("cant-"+g.id).value=g.q;document.getElementById("total-"+g.id).textContent=money(g.q*x.precio)}
 function add(gi){let g=CONFIG[gi],x=g.items[g.sel],p=INV[x.codigo];if(!p||+p.disponible<=0)return;let c=cart(),k="Spider Gel "+g.marca+" - "+x.codigo,ex=c.find(z=>z.clave===k),already=ex?+ex.cantidad:0;if(already+g.q>+p.disponible)return;if(ex)ex.cantidad=already+g.q;else c.push({clave:k,nombre:"Spider Gel "+x.nombre+" "+g.marca,marca:g.marca,referencia:x.ref,codigo:p.codigo_original_odoo||p.codigo||x.codigo,precio:x.precio,cantidad:g.q,imagen:"gel-nail-art/"+g.img});localStorage.setItem("bellaShopCarrito",JSON.stringify(c));let t=document.getElementById("toast");t.textContent="Spider Gel "+g.marca+" agregado a tu pedido 💕";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);show(gi)}
 fetch("../inventario.json?actualizacion="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{INV=d.productos||{};render()}).catch(()=>render());
-</script></body></html>
+</script><script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-public.js"></script>
+</body></html>

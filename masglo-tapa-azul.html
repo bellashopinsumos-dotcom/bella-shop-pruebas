@@ -1196,6 +1196,8 @@ cant.oninput=()=>{cant.value=Math.max(1,Math.min(stock,Number(cant.value)||1))};
 agregar.onclick=()=>{if(!actual||stock<1)return;const cantidad=Math.min(stock,Math.max(1,Number(cant.value)||1)), referencia=ref.value.trim().toUpperCase(), key="masglo-tapa-azul-"+referencia;let carrito=[];try{carrito=JSON.parse(localStorage.getItem("bellaShopCarrito"))||[]}catch(e){};const i=carrito.findIndex(x=>x.clave===key);const item={clave:key,nombre:"Esmalte Tradicional Masglo",referencia,precio:PRECIO,cantidad,imagen:"imagenes/CARTA-COLOR-TRADICIONAL-masglo.png"};if(i>=0){item.cantidad=Math.min(stock,(Number(carrito[i].cantidad)||0)+cantidad);carrito[i]=item}else carrito.push(item);localStorage.setItem("bellaShopCarrito",JSON.stringify(carrito));alert("Agregado al pedido 💕");};
 fetch("inventario.json?"+Date.now()).then(r=>r.json()).then(j=>{inventario=Object.values(j.productos||{})}).catch(()=>{estado.className="estado-ref mal";estado.textContent="No fue posible consultar el inventario.";});
 </script>
+<script defer src="catalogo-common.js"></script>
+<script defer src="catalogo-public.js"></script>
 </body>
 
 </html>

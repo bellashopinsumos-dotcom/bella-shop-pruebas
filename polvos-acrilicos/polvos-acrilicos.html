@@ -228,4 +228,6 @@ fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=
     for(const evento of ["pointerup","pointercancel","lostpointercapture"])area.addEventListener(evento,e=>{dedos.delete(e.pointerId);estadoGesto();if(!dedos.size)area.classList.remove("arrastrando")});
     if(window.ResizeObserver)new ResizeObserver(ajustar).observe(area);else window.addEventListener("resize",ajustar);
   })();
-  </script></body></html>
+  </script><script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-public.js"></script>
+</body></html>

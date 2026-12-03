@@ -28,5 +28,7 @@ document.getElementById('menos').onclick=()=>{let n=normalizar();if(n>1)document
 document.getElementById('agregar').onclick=()=>{if(!producto||Number(producto.disponible)<=0)return;const q=normalizar();let c=[];try{c=JSON.parse(localStorage.getItem('bellaShopCarrito')||'[]');if(!Array.isArray(c))c=[]}catch{c=[]}const key='gel-relieve-iu109',ex=c.find(x=>x.key===key||x.clave===key);if(ex)ex.cantidad=(Number(ex.cantidad)||0)+q;else c.push({key,clave:key,nombre:'Gel de Relieve ILU',referencia:CODIGO,codigo:CODIGO,precio:Number(producto.precio_venta)||0,imagen:'gel-nail-art/relieve-ilu.png',cantidad:q,tipo:'individual'});localStorage.setItem('bellaShopCarrito',JSON.stringify(c));mostrar('Producto agregado 💕');document.getElementById('qty').value=1};
 fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{producto=buscar(d.productos||{});pintar()}).catch(()=>{producto=null;pintar()});
 </script>
+<script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-public.js"></script>
 </body>
 </html>
