@@ -1903,7 +1903,7 @@
       actualizarTotal(tarjeta);
     }
 
-    document.querySelectorAll(".producto-card").forEach(tarjeta => {
+    function prepararTarjeta(tarjeta) {
       const input = tarjeta.querySelector(".cantidad-producto input");
       const botonesCantidad = tarjeta.querySelectorAll(".cantidad-producto button");
       const botonAgregar = tarjeta.querySelector(".btn-agregar-producto");
@@ -1926,7 +1926,8 @@
       input.addEventListener("input", () => actualizarTotal(tarjeta));
       input.addEventListener("change", () => actualizarTotal(tarjeta));
       botonAgregar.addEventListener("click", () => agregarProducto(tarjeta));
-    });
+    }
+    document.querySelectorAll(".producto-card").forEach(prepararTarjeta);
 
 
     const cuadriculaBases = document.querySelector(".productos-grid");
@@ -1951,7 +1952,48 @@
       organizarBases();
     }));
 
-    cargarInventario().then(organizarBases);
+    const inventarioBasesPromesa = cargarInventario().then(organizarBases);
+    /* Los productos publicados en el administrador usan la misma tarjeta y funciones del catálogo. */
+    window.BellaCatalogIntegrate = async (rows, B) => {
+      await inventarioBasesPromesa;
+      const template=cuadriculaBases.querySelector('.producto-card[data-codigo-odoo="7709554499888"]') || cuadriculaBases.querySelector('.producto-card');
+      if(!template) return rows;
+      const remaining=[];
+      for(const row of rows){
+        const producto=productoInventarioDeTarjeta({dataset:{codigoOdoo:row.code}});
+        const nombre=String(row.title||producto?.nombre||row.code);
+        const nombreInv=String(producto?.nombre||nombre);
+        const ml=(nombreInv.match(/\b(8|15)\s*ML\b/i)||nombre.match(/\b(8|15)\s*ML\b/i))?.[1];
+        if(!ml){remaining.push(row);continue}
+        const refVisible=nombre.match(/\bREF\.?\s*[:\-]?\s+(.+)$/i)?.[1]?.trim() || (row.reference&&row.reference!==row.code&&!/^\d{8,}$/.test(row.reference)?row.reference:nombre);
+        const tono=refVisible.replace(/\s+(8|15)\s*ML$/i,'').trim().toUpperCase();
+        const ref=tono+' '+ml+' ml';
+        const existentes=tarjetasBases.filter(t=>t.dataset.codigoOdoo===row.code);
+        const existente=existentes.find(t=>!row.variant||normalizarTexto(t.dataset.ref).includes(normalizarTexto(row.variant)));
+        const tarjeta=existente||template.cloneNode(true);
+        tarjeta.dataset.bsMediaId=row.id;tarjeta.dataset.codigoOdoo=row.code;
+        const wrap=tarjeta.querySelector('.producto-imagen-wrap'),img=wrap.querySelector('img');
+        const previous=existente?img.src:'';
+        wrap.classList.toggle('fondo-catalogo-pastel',!!row.pastel);
+        img.classList.toggle('imagen-completa',!!row.pastel);img.removeAttribute('srcset');img.removeAttribute('onerror');
+        img.src=B.media(row.image_path);img.alt='Base Traslúcida CANM '+ref;img.loading='lazy';
+        if(previous)img.addEventListener('error',()=>{img.src=previous},{once:true});
+        if(!existente){
+          tarjeta.dataset.ref=ref;delete tarjeta.dataset.sinCodigo;
+          tarjeta.querySelector('.producto-tipo').textContent='CANM · Base Traslúcida '+ml+' ml';
+          tarjeta.querySelector('.producto-ref').textContent=tono;
+          const input=tarjeta.querySelector('.cantidad-producto input');input.value=1;input.removeAttribute('id');input.setAttribute('aria-label','Cantidad '+ref);
+          wrap.querySelectorAll('.foto-ampliar').forEach(b=>b.remove());
+          cuadriculaBases.append(tarjeta);tarjetasBases.push(tarjeta);prepararTarjeta(tarjeta);
+          document.dispatchEvent(new CustomEvent('bella:zoom-producto',{detail:img}));
+        }
+        if(inventarioListo)actualizarTarjeta(tarjeta);
+      }
+      organizarBases();
+      const q=new URLSearchParams(location.search).get('bsq');
+      if(q){const found=tarjetasBases.find(t=>t.dataset.codigoOdoo===q);if(found)found.scrollIntoView({block:'center'})}
+      return remaining;
+    };
 
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
@@ -2006,7 +2048,8 @@
         gesto={tipo:'pinza',dist:Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),medio,zoom,x,y};ultimoToque=null;
       }else if(a.length===1){gesto={tipo:'arrastre',px:a[0].x,py:a[0].y,x,y};}else gesto=null;
     }
-    document.querySelectorAll('.producto-imagen-wrap img.producto-imagen').forEach(img=>{
+    function prepararZoom(img){
+      if(!img||img.parentElement.querySelector('.foto-ampliar'))return;
       const b=document.createElement('button');b.type='button';b.className='foto-ampliar';
       b.setAttribute('aria-label','Ampliar '+img.alt);
       b.innerHTML='<span class="lupa-foto" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M10.5 7.5v6m-3-3h6"/></svg></span>';
@@ -2019,7 +2062,9 @@
         document.getElementById('canmAyuda').textContent=matchMedia('(pointer:coarse)').matches?'Separa dos dedos para ampliar.':'Usa la rueda del ratón para ampliar.';
         overflowPrevio=document.body.style.overflow;visor.showModal();document.body.style.overflow='hidden';ajustar();pintar();document.getElementById('canmCerrar').focus({preventScroll:true});
       });
-    });
+    }
+    document.querySelectorAll('.producto-imagen-wrap img.producto-imagen').forEach(prepararZoom);
+    document.addEventListener('bella:zoom-producto',e=>prepararZoom(e.detail));
     foto.addEventListener('load',ajustar);
     mas.addEventListener('click',()=>ampliar(zoom+.5));
     menos.addEventListener('click',()=>ampliar(zoom-.5));
@@ -2060,6 +2105,6 @@
 
 
 <script defer src="catalogo-common.js"></script>
-<script defer src="catalogo-public.js"></script>
+<script defer src="catalogo-public.js?v=integrado-1"></script>
 </body>
 </html>
