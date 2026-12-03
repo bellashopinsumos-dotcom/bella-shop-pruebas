@@ -1962,7 +1962,7 @@
       img.parentElement.appendChild(b);
       b.addEventListener('click',()=>{
         origen=b;zoom=1;x=0;y=0;w=0;h=0;puntos.clear();gesto=null;ultimoToque=null;
-        foto.style.width='0px';foto.style.height='0px';foto.alt=img.alt;foto.src=img.currentSrc||img.src;
+        foto.style.width='0px';foto.style.height='0px';foto.alt=img.alt;foto.src=img.currentSrc||img.src;zona.classList.toggle('bs-pastel',img.classList.contains('bs-pastel')||img.parentElement.classList.contains('bs-pastel'));
         document.getElementById('canmVisorTitulo').textContent=img.closest('.producto-card').dataset.ref;
         document.getElementById('canmAyuda').textContent=matchMedia('(pointer:coarse)').matches?'Separa dos dedos para ampliar.':'Usa la rueda del ratón para ampliar.';
         overflowPrevio=document.body.style.overflow;visor.showModal();document.body.style.overflow='hidden';ajustar();pintar();document.getElementById('canmCerrar').focus({preventScroll:true});
@@ -2007,6 +2007,6 @@
   </script>
 
 <script defer src="catalogo-common.js"></script>
-<script defer src="catalogo-public.js"></script>
+<script defer src="catalogo-public.js?v=reemplazo-1"></script>
 </body>
 </html>

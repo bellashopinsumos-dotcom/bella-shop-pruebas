@@ -23,5 +23,37 @@ function scanFilters(doc,source='',page=''){
 async function categoryFilters(page){if(!categories.includes(page))return [];if(!filterCache.has(page))filterCache.set(page,fetch(new URL(page,root),{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('No se pudieron consultar los filtros');return r.text()}).then(s=>scanFilters(new DOMParser().parseFromString(s,'text/html'),s,page)).catch(e=>{filterCache.delete(page);throw e}));return filterCache.get(page)}
 function suggestedFilter(g,title){const n=norm(title).replace(/[^A-Z0-9]/g,'');if(g.key==='ml'){const m=String(title).match(/\b(\d+(?:[.,]\d+)?)\s*ML\b/i);if(m&&g.options.some(o=>o.value===m[1]))return m[1]}const matches=g.options.filter(o=>{const v=norm(o.label).replace(/[^A-Z0-9]/g,'');return v.length>=4&&n.includes(v)});return matches.length===1?matches[0].value:''}
 const htmlSafe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-window.BellaCatalog={root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter};
+
+const lookupNorm=s=>norm(s).replace(/[^A-Z0-9]+/g,' ').trim();
+const volume=s=>String(s||'').match(/\b(\d+(?:[.,]\d+)?)\s*(ML|GR|G|PCS)\b/i)?.slice(1).join('').toUpperCase()||'';
+const lookupCache=new Map();
+async function categoryImages(page){
+ if(!categories.includes(page))return [];
+ if(!lookupCache.has(page))lookupCache.set(page,fetch(new URL(page,root),{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('No se pudo consultar el catálogo');return r.text()}).then(source=>{
+ const doc=new DOMParser().parseFromString(source,'text/html'),base=new URL(page,root),items=[];
+ function add(code,ref,title,src){if(!src||!ref&&!code)return;try{const u=new URL(src,base);if(u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return;const path=u.pathname.slice(root.pathname.length);if(!path||/logo|placeholder|sin.imagen/i.test(path))return;items.push({code:String(code||''),ref:String(ref||''),title:String(title||''),path})}catch{}}
+ for(const card of doc.querySelectorAll('article[data-codigo-odoo],article[data-ref],.producto-card[data-ref],article[data-codigo]')){
+ const img=card.querySelector('.producto-imagen-wrap img,.product-image img,.producto-img img,img.producto-imagen,.visual img');if(!img)continue;
+ const code=card.dataset.codigoOdoo||card.dataset.codigo||'',ref=card.dataset.ref||card.querySelector('.producto-ref,h3,h2')?.textContent||'',title=[card.querySelector('.producto-tipo,.tipo,.brand')?.textContent,ref,img.alt].filter(Boolean).join(' ');
+ add(code,ref,title,img.getAttribute('src'))
+ }
+ // Explicit JSON arrays in tools and electrical pages; never execute downloaded scripts.
+ for(const name of ['equipos','HERRAMIENTAS']){const re=new RegExp('const\\s+'+name+'\\s*=\\s*(\\[[\\s\\S]*?\\n\\]);');const m=source.match(re);if(!m)continue;try{for(const x of JSON.parse(m[1]))if(x.imagen&&!x.colores?.length&&!x.variantes?.length)add(x.codigo,x.referencia||x.nombre,x.nombre,x.imagen)}catch{}}
+ const counts=new Map();for(const x of items)counts.set(x.path,(counts.get(x.path)||0)+1);
+ return items.map(x=>({...x,shared:counts.get(x.path)>1}))
+ }).catch(e=>{lookupCache.delete(page);throw e}));
+ return lookupCache.get(page)
+}
+function matchImages(items,code,p){
+ const ids=[code,p?.codigo,p?.codigo_barras,p?.referencia_interna,p?.codigo_original_odoo].filter(Boolean).map(lookupNorm);
+ const name=lookupNorm(p?.nombre),vol=volume(p?.nombre);
+ const exact=items.filter(x=>x.code&&ids.includes(lookupNorm(x.code)));
+ if(exact.length)return exact;
+ return items.filter(x=>{
+ const ref=lookupNorm(x.ref).replace(/^REF(?:ERENCIA)?\s+/,'');if(ref.length<4||/^\d+$/.test(ref))return false;
+ const v=volume(x.title);if(vol&&v&&vol!==v)return false;
+ return (' '+name+' ').includes(' '+ref+' ')&&(!vol||v===vol);
+ })
+}
+window.BellaCatalog={root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter,categoryImages,matchImages};
 })();
