@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head>
+<head><script src="../catalogo-sections.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carta de Tonos ILU | Bella Shop</title>
@@ -28,5 +28,5 @@ menosCantidad.addEventListener('click',()=>{if(!productoActual)return;let c=pars
 function obtenerCarrito(){try{const c=JSON.parse(localStorage.getItem('bellaShopCarrito'));return Array.isArray(c)?c:[]}catch(e){return[]}}
 agregarPedido.addEventListener('click',()=>{if(!productoActual)return;const p=buscarProducto(productoActual.codigo);if(p===undefined){mostrarToast('No fue posible consultar el inventario.');return}if(p===null){mostrarToast('CÓDIGO NO ENCONTRADO');return}const disponible=Math.max(0,Math.floor(Number(p.disponible)||0));if(disponible<=0){mostrarToast('TEMPORALMENTE NO DISPONIBLE');return}const precio=Number(p.precio_venta)||0;let cantidad=Math.max(1,parseInt(cantidadProducto.value)||1);const carrito=obtenerCarrito(),clave='ilu-'+productoActual.codigo.toLowerCase(),existente=carrito.find(i=>i.clave===clave),cantidadEnCarrito=existente?Number(existente.cantidad)||0:0,restantes=disponible-cantidadEnCarrito;if(restantes<=0){mostrarToast('Ya tienes en tu pedido todas las unidades disponibles. 💕');return}cantidad=Math.min(cantidad,restantes);if(existente){existente.cantidad=cantidadEnCarrito+cantidad;existente.precio=precio}else{carrito.push({clave,nombre:productoActual.nombre,referencia:productoActual.codigo,precio,cantidad,imagen:'carta-ilu2.jpeg',tipo:'individual'})}localStorage.setItem('bellaShopCarrito',JSON.stringify(carrito));cantidadProducto.value=1;mostrarToast('Agregado al pedido 💕')});cargarInventario();
 </script><script defer src="../catalogo-common.js"></script>
-<script defer src="../catalogo-public.js"></script>
+<script defer src="../catalogo-public.js?v=sections-2"></script>
 </body></html>
