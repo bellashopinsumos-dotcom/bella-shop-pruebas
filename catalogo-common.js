@@ -56,5 +56,41 @@ function matchImages(items,code,p){
  return (' '+name+' ').includes(' '+ref+' ')&&(!vol||v===vol);
  })
 }
+
+/* Confirmación global: se muestra solamente cuando aumenta el carrito guardado. */
+(()=>{
+ if(window.BellaCartConfirmation||/(?:^|\/)(?:carrito|admin-catalogo)\.html$/i.test(location.pathname))return;
+ const key='bellaShopCarrito',proto=Storage.prototype,original=proto.setItem,read=proto.getItem;
+ let store;try{store=window.localStorage}catch{return}
+ function units(raw){try{const a=JSON.parse(raw||'[]');return Array.isArray(a)?a.reduce((n,p)=>n+Math.max(0,Math.floor(Number(p.cantidad)||0)),0):0}catch{return 0}}
+ let timer=0,toast=null,message=null,close=null,link=null;
+ function show(n){
+  if(!document.body)return;
+  if(!toast){
+   const style=document.createElement('style');
+   style.textContent='.bella-cart-confirm{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);box-sizing:border-box;display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid #edcbd8;border-radius:18px;background:#fff9fb;color:#593744;box-shadow:0 10px 35px #40233335;z-index:2147483000;font:600 14px/1.35 system-ui,sans-serif}.bella-cart-confirm[hidden]{display:none!important}.bella-cart-check{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#e4f3e9;color:#287447;font-size:20px;font-weight:800}.bella-cart-confirm a{color:#a5446c;font-weight:750;font-size:12px;text-decoration:underline;white-space:nowrap}.bella-cart-confirm button{border:0;background:none;color:#906677;font-size:23px;line-height:1;cursor:pointer;padding:3px;flex:none}.bella-cart-confirm span[role=status]{max-width:240px}.bella-cart-confirm button:focus-visible,.bella-cart-confirm a:focus-visible{outline:2px solid #d94a79;outline-offset:3px}@media(max-width:450px){.bella-cart-confirm{width:calc(100vw - 28px);gap:8px;padding:11px}.bella-cart-confirm span[role=status]{flex:1;font-size:13px}.bella-cart-check{width:28px;height:28px}.bella-cart-confirm a{font-size:11px}}';
+   document.head.append(style);toast=document.createElement('div');toast.className='bella-cart-confirm';toast.hidden=true;
+   const check=document.createElement('span');check.className='bella-cart-check';check.textContent='✓';check.setAttribute('aria-hidden','true');
+   message=document.createElement('span');message.setAttribute('role','status');message.setAttribute('aria-live','polite');message.setAttribute('aria-atomic','true');
+   link=document.createElement('a');link.href=new URL('carrito.html',root).href;link.textContent='Ver carrito';
+   close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar confirmación');close.onclick=()=>{toast.hidden=true;clearTimeout(timer)};
+   toast.append(check,message,link,close);document.body.append(toast);
+   toast.addEventListener('focusin',()=>clearTimeout(timer));toast.addEventListener('focusout',e=>{if(!toast.contains(e.relatedTarget)){clearTimeout(timer);timer=setTimeout(()=>{toast.hidden=true},3500)}});
+  }
+  toast.hidden=false;message.textContent=n===1?'¡Producto agregado al carrito!':'¡'+n+' unidades agregadas al carrito!';
+  clearTimeout(timer);timer=setTimeout(()=>{if(!toast.contains(document.activeElement))toast.hidden=true},3500);
+  // Evitar dos avisos de éxito superpuestos; no tocar alertas de error o stock.
+  queueMicrotask(()=>{for(const t of document.querySelectorAll('.toast-carrito.visible,#toast.mostrar')){if(/agregad[oa]s?/i.test(t.textContent)&&!/no se|no pud|error|l[ií]mite/i.test(t.textContent)){t.classList.remove('visible','mostrar')}}});
+ }
+ function notifySetItem(k,v){
+   if(this!==store||String(k)!==key)return original.apply(this,arguments);
+   let before=0;try{before=units(read.call(this,key))}catch{}
+   const result=original.apply(this,arguments);
+   try{const delta=units(read.call(this,key))-before;if(delta>0)show(delta)}catch{}
+   return result;
+ }
+ try{proto.setItem=notifySetItem;window.BellaCartConfirmation=true}catch{}
+})();
+
 window.BellaCatalog={categoryPages,root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter,categoryImages,matchImages};
 })();
