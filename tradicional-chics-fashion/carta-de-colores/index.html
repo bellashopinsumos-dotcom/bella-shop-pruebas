@@ -1141,6 +1141,16 @@
 </style>
 
 
+<style>
+#productoChics{grid-template-columns:minmax(0,1fr) minmax(280px,320px);align-items:start;gap:24px}
+#productoChics .imagen-contenedor{grid-column:1/-1;min-height:0;aspect-ratio:auto!important;background:#fff!important;border-radius:14px;overflow:hidden}
+#productoChics .imagen-contenedor img{width:100%;max-height:none;object-fit:contain!important}
+.chics-palette{min-width:0;text-align:left}.chics-palette h3{font-size:21px;margin:12px 0 6px}.chics-palette p{font-size:13px;color:#765d65;margin:8px 0 14px}
+.chics-legend{display:flex;flex-wrap:wrap;gap:9px 13px;margin:13px 0 20px;font-size:11px;color:#684c57}.chics-legend span{display:inline-flex;align-items:center;gap:5px}.chics-legend i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-style:normal;font-weight:800}.legend-available{background:#e7a6bb}.legend-sold{background:#e6e2e4;color:#62565c}.legend-missing{background:#fff;border:1px dashed #a0808b;color:#85636f}
+.chics-refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:12px 8px}.chics-ref{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;min-width:0;min-height:74px;padding:5px 2px;background:transparent;border:2px solid transparent;border-radius:12px;font-size:12px;font-weight:800;color:#49343d;cursor:pointer;transition:background .15s,border .15s}.chics-ref:hover{background:#fff0f5}.chics-ref[aria-pressed=true]{border-color:#cc4f7c;background:#fff0f5}.chics-ref:focus-visible{outline:2px solid #a74770;outline-offset:2px}.chics-swatch{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid #dacbd0;display:grid;place-items:center;overflow:hidden;background-repeat:no-repeat;background-color:#fff;font-size:9px}.chics-ref.sold .chics-swatch,.chics-ref.missing .chics-swatch,.chics-ref.unpriced .chics-swatch{filter:grayscale(1);background-blend-mode:luminosity}.chics-ref.sold .chics-swatch:before,.chics-ref.missing .chics-swatch:before,.chics-ref.unpriced .chics-swatch:before{content:"";position:absolute;inset:0;background:rgba(240,240,240,.78)}.chics-mark{z-index:1;font-size:23px;color:#51494d;font-weight:900}.chics-ref.missing .chics-swatch{border-style:dashed}.chics-ref.sold,.chics-ref.missing,.chics-ref.unpriced{color:#776b71}.chics-ref:disabled{cursor:default;opacity:.55}.chics-swatch.sin-muestra{background:#f3e9ed;color:#745663}.chics-selected{font-size:18px;color:#a5446c;font-weight:800;margin:8px 0 16px}.chics-palette #verCartaChics{width:auto;padding:0 22px}.chics-palette #chicsExtra{margin-top:14px}
+#compraChics{border:1px solid #f0d5df;border-radius:18px;padding:18px;background:#fff9fb;scroll-margin-top:95px}#compraChics[hidden],#varianteLabel[hidden],#chicsExtra[hidden]{display:none!important}
+@media(max-width:800px){#productoChics{display:block;padding:12px}#productoChics .imagen-contenedor{margin:0 0 12px}.chics-refs{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px 4px}.chics-ref{min-height:68px}.chics-swatch{width:37px;height:37px}#compraChics{margin-top:22px}}
+</style>
 </head>
 
 
@@ -1275,7 +1285,7 @@
 
 
       <p>
-        Escoge en la carta tu tono favorito, escribe su referencia y consulta la disponibilidad. 💕✨
+        Escoge tu tono favorito tocando su referencia y consulta su precio y disponibilidad. 💕✨
       </p>
 
     </div>
@@ -1416,7 +1426,7 @@
 
 <div class="toast" id="toast">Producto agregado 💕</div>
 
-<script src="tradicional-chics-fashion/carta-de-colores/carta.js"></script>
+<script src="tradicional-chics-fashion/carta-de-colores/carta.js?v=seleccion-1"></script>
 
 <script defer src="catalogo-common.js?v=trad-chics-2"></script>
 <script defer src="catalogo-public.js?v=trad-chics-2"></script>
