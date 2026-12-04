@@ -962,7 +962,7 @@
     <div class="titulo">
       <img src="imagenes/logo-masglo.png" alt="MASGLO" style="width:170px;height:85px;object-fit:contain;margin:0 auto 14px;display:block;">
       <h2>Ojo de Gato Masglo</h2>
-      <p id="estado-carga">Cargando disponibilidad...</p>
+      <p id="estado-carga" hidden></p>
     </div>
     <div id="productos" class="opciones"></div>
   </section>
@@ -1135,19 +1135,9 @@
 
 
 
-<script>
-(()=>{
-const cont=document.getElementById("productos"),estado=document.getElementById("estado-carga");
-const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/\s+/g," ").trim();
-const money=v=>"$"+Number(v).toLocaleString("es-CO");
-const readCart=()=>{try{const c=JSON.parse(localStorage.getItem("bellaShopCarrito"));return Array.isArray(c)?c:[]}catch{return []}};
-function remaining(p,c){return Math.max(0,Math.floor(Number(p.disponible)||0)-c.filter(x=>String(x.codigo||"")===p.codigo||x.clave==="masglo-ojo-de-gato-"+p.codigo).reduce((a,x)=>a+(Number(x.cantidad)||0),0))}
-function card(p){const stock=Math.max(0,Math.floor(Number(p.disponible)||0)),price=Number(p.precio_venta),a=document.createElement("article");a.className="opcion";a.style.cursor="default";const h=document.createElement("h3"),name=norm(p.nombre).replace(/ MASGLO$/,"");h.textContent=name;const code=document.createElement("p");code.textContent="Ref. "+p.codigo;const v=document.createElement("p");v.style.fontWeight="800";v.textContent=price>0?money(price):"Precio no disponible";const st=document.createElement("p");st.style.color=stock>0?"#3f8b62":"#c54c68";st.style.fontWeight="700";st.textContent=stock>0?"Disponibles: "+stock:"TEMPORALMENTE NO DISPONIBLE";const quantity=document.createElement("input");quantity.type="number";quantity.min="1";quantity.max=String(remaining(p,readCart()));quantity.value="1";quantity.setAttribute("aria-label","Cantidad");quantity.style.cssText="width:90px;text-align:center;padding:9px;border:1px solid #efc6d3;border-radius:10px";const b=document.createElement("button");b.type="button";b.className="ver";b.style.cssText="border:0;cursor:pointer;padding:12px 18px;border-radius:22px;background:#d94a79;color:white";b.textContent="AGREGAR AL PEDIDO";const status=document.createElement("p");status.setAttribute("role","status");function update(){const max=remaining(p,readCart());quantity.max=String(max);quantity.disabled=b.disabled=max<=0||!(price>0);b.style.opacity=b.disabled?".45":"1";quantity.value=String(Math.max(1,Math.min(max||1,Math.floor(Number(quantity.value)||1))));}quantity.onchange=update;b.onclick=()=>{const c=readCart(),n=Math.min(remaining(p,c),Math.max(1,Math.floor(Number(quantity.value)||1)));if(!n||!(price>0))return;const clave="masglo-ojo-de-gato-"+p.codigo,ex=c.find(x=>x.clave===clave||String(x.codigo||"")===p.codigo);if(ex){ex.cantidad=(Number(ex.cantidad)||0)+n;ex.precio=price}else c.push({clave,codigo:p.codigo,nombre:p.nombre,precio:price,cantidad:n,imagen:"imagenes/logo-masglo.png",tipo:"individual"});try{localStorage.setItem("bellaShopCarrito",JSON.stringify(c));status.textContent="Agregado al pedido 💕";update()}catch{status.textContent="No fue posible guardar el pedido."}};a.append(h,code,v,st,quantity,b,status);update();return a}
-fetch("inventario.json?actualizacion="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(j=>{if(!j.productos)throw Error();const items=Object.entries(j.productos).filter(([k,p])=>/\bMASGLO\b/.test(norm(p.nombre))&&/OJO DE GATO|CAT EYE/.test(norm(p.nombre))&&/ESMALTE/.test(norm(p.nombre))).map(([codigo,p])=>({...p,codigo})).sort((a,b)=>Number(b.disponible>0)-Number(a.disponible>0)||a.nombre.localeCompare(b.nombre,"es"));estado.textContent=items.filter(p=>Number(p.disponible)>0).length+" productos disponibles";cont.replaceChildren(...items.map(card));if(!items.length)estado.textContent="Todavía no hay productos en esta categoría."}).catch(()=>{estado.textContent="No fue posible consultar el inventario. Recarga la página."});
-})();
-</script>
+
 <script defer src="catalogo-common.js"></script>
-<script defer src="catalogo-public.js?v=sections-2"></script>
+<script defer src="catalogo-public.js?v=stock-20261204"></script>
 </body>
 
 </html>
