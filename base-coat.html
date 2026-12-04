@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+<head><script src="catalogo-sections.js?v=2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Base Coat | Bella Shop</title>
@@ -37,6 +37,6 @@ function agregarAlPedido(t,g){const o=opcionActual(t,g),stock=Number(t.dataset.s
 let temporizadorToast;function mostrarToast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("mostrar");clearTimeout(temporizadorToast);temporizadorToast=setTimeout(()=>t.classList.remove("mostrar"),2200)}crearTarjetas();cargarInventario();
 </script>
 <script defer src="catalogo-common.js"></script>
-<script defer src="catalogo-public.js"></script>
+<script defer src="catalogo-public.js?v=sections-2"></script>
 </body>
 </html>
