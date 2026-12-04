@@ -1,4 +1,7 @@
 (()=>{'use strict';const B=window.BellaCatalog,{el,norm,money,request,inventory,rows,media,categories,label,root}=B,$=id=>document.getElementById(id);let token='',inv={},entries=[],queue=[],published=[],busy=false,epoch=0;const status=(s,err=false)=>{$('status').textContent=s;$('status').classList.toggle('error',err)};const categoryNames={
+'chics-fashion-tradicional-bases.html':'Chic’s Fashion · Tradicional · Bases',
+'chics-fashion-tradicional.html':'Chic’s Fashion · Tradicional · Carta de colores',
+'chics-fashion-tradicional-brillos.html':'Chic’s Fashion · Tradicional · Brillos',
 'electricos/electricos.html':'Eléctricos · Lámparas, drills, extractores',
 'herramientas/index.html':'Herramientas · Cortacutículas, guillotinas, imanes y más',
 'pinceles/index.html':'Pinceles',
