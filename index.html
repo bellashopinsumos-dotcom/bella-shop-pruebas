@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="es">
-<head>
+<head><script src="catalogo-sections.js?v=2"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Bella Shop</title>
@@ -2680,7 +2680,7 @@ function crearIndice(){
  indiceBusqueda=[...otros,...grupos.values()];
 }
 function buscarProductos(q){
- return indiceBusqueda.map(x=>({x,s:rank(x,q)})).filter(v=>v.s>=0).sort((a,b)=>b.s-a.s||Number(!!b.x.publicado)-Number(!!a.x.publicado)||a.x.nombre.localeCompare(b.x.nombre,"es")).map(v=>v.x);
+ return indiceBusqueda.filter(x=>!x.url||!window.BellaSections?.isBlocked?.(x.url)).map(x=>({x,s:rank(x,q)})).filter(v=>v.s>=0).sort((a,b)=>b.s-a.s||Number(!!b.x.publicado)-Number(!!a.x.publicado)||a.x.nombre.localeCompare(b.x.nombre,"es")).map(v=>v.x);
 }
 function buscarCategorias(q){
  return destinos.map(d=>({d,s:rank({nombre:d[0],text:d[0]+" "+d[2],codes:[]},q)})).filter(v=>v.s>=0).sort((a,b)=>b.s-a.s).slice(0,4).map(v=>v.d);
@@ -2781,6 +2781,7 @@ buscador.addEventListener("keydown",e=>{
 });
 document.addEventListener("click",e=>{if(!document.querySelector(".buscador-contenedor").contains(e.target))cerrar()});
 document.querySelector(".lupa")?.addEventListener("click",()=>{if(buscador.value.trim()){ejecutarBusqueda(false);mostrarTodos(true)}else buscador.focus()});
+document.addEventListener("bellashop:sections-ready",()=>{if(buscador.value.trim())ejecutarBusqueda(panelBusqueda.classList.contains("activo"))});
 cargarInventario();actualizarCatalogo();
 document.addEventListener("DOMContentLoaded",async()=>{try{const B=window.BellaCatalog;if(!B)return;const data=await B.rows(null);bsPublicados=data.filter(r=>B.categories.includes(r.category)).map(r=>({ref:r.code,barras:r.code,nombre:r.title,tipo:B.label(r.category),url:r.category,q:r.code,img:B.media(r.image_path),bsDynamic:!r.original_image}));crearIndice();if(buscador.value.trim())ejecutarBusqueda(panelBusqueda.classList.contains("activo"))}catch(e){console.warn("Catálogo dinámico",e)}});
 </script>
