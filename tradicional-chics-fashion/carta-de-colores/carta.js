@@ -28,7 +28,7 @@ function estadoRef(ref,productos=datos()){
 }
 const mensajes={available:"Disponible",sold:"Temporalmente no disponible",missing:"Código no encontrado",unpriced:"Precio no disponible"};
 function renderReferencias(){
- const grid=document.getElementById("tonosChics"),productos=datos(),extra=[...new Set(productos.map(p=>p.ref))].filter(r=>!refsCarta.includes(r)).sort((a,b)=>a.localeCompare(b,"es",{numeric:true}));
+ const grid=document.getElementById("tonosChics"),productos=datos(),extra=[...new Set(productos.map(p=>p.ref))].filter(r=>!refsCarta.includes(r)&&!["G1","G9"].includes(r)).sort((a,b)=>a.localeCompare(b,"es",{numeric:true}));
  grid.replaceChildren();
  for(const ref of [...refsCarta,...extra]){
   const estado=estadoInventario==="listo"?estadoRef(ref,productos):"loading",b=document.createElement("button"),sw=document.createElement("span"),label=document.createElement("span");
@@ -61,7 +61,7 @@ function crearProducto(){
         
       </div>
 
-      <div class="chics-palette"><button type="button" id="verCartaChics" class="selector-presentacion">VER CARTA EN GRANDE</button><h3>Elige tus referencias</h3><p id="chicsResumen" role="status">Consultando inventario…</p><div class="chics-legend"><span><i class="legend-available"></i> Disponible</span><span><i class="legend-sold">×</i> Agotado</span><span><i class="legend-missing">!</i> Código no encontrado</span></div><div id="tonosChics" class="chics-refs" aria-label="Referencias de la carta"></div><p id="chicsExtra" hidden>G1 y G9: referencias del inventario sin muestra en esta carta.</p></div><div class="info" id="compraChics">
+      <div class="chics-palette"><button type="button" id="verCartaChics" class="selector-presentacion">VER CARTA EN GRANDE</button><h3>Elige tus referencias</h3><p id="chicsResumen" role="status">Consultando inventario…</p><div class="chics-legend"><span><i class="legend-available"></i> Disponible</span><span><i class="legend-sold">×</i> Agotado</span><span><i class="legend-missing">!</i> Código no encontrado</span></div><div id="tonosChics" class="chics-refs" aria-label="Referencias de la carta"></div><p id="chicsExtra" hidden>Referencias del inventario sin muestra en esta carta.</p></div><div class="info" id="compraChics">
         <img class="logo-marca-producto" src="${productoChics.logo}" alt="Chic’s Fashion">
         <div class="tipo">ESMALTE TRADICIONAL</div>
         <h3>Carta de Colores Chic’s Fashion</h3>
