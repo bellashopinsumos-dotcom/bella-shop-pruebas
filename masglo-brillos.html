@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<head><script src="catalogo-sections.js?v=2"></script>
+<head><script src="catalogo-sections.js?v=5"></script>
 
   <meta charset="UTF-8">
 
@@ -949,32 +949,7 @@
        PORTADA
   ======================================= -->
 
-  <section class="hero">
-
-    <img
-      src="imagenes/Cara logo bellashop.png"
-      alt=""
-      class="cara-hero"
-    >
-
-
-    <div class="hero-contenido">
-
-      <span class="etiqueta">
-        BELLA SHOP
-      </span>
-
-
-      <h1>Brillos Masglo</h1>
-
-
-      <p>
-        Consulta los productos disponibles de MASGLO. El inventario se actualiza automáticamente. 💕✨
-      </p>
-
-    </div>
-
-  </section>
+  
 
 
 
@@ -987,7 +962,7 @@
     <div class="titulo">
       <img src="imagenes/logo-masglo.png" alt="MASGLO" style="width:170px;height:85px;object-fit:contain;margin:0 auto 14px;display:block;">
       <h2>Brillos Masglo</h2>
-      <p id="estado-carga">Cargando disponibilidad...</p>
+      <p id="estado-carga" hidden>Próximamente nuevos productos.</p>
     </div>
     <div id="productos" class="opciones"></div>
   </section>
@@ -1160,45 +1135,7 @@
 
 
 
-<script>
-const CONFIG={brand:"MASGLO",tipo:"masglo-brillos",precio:null};
-const normaliza=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[´’']/g,"").replace(/\s+/g," ").trim();
-function coincide(n){
- const x=normaliza(n);
- if(!x.includes(normaliza(CONFIG.brand))) return false;
- if(CONFIG.tipo==="masglo-azul") return x.includes("ESMALTE TRADICIONAL") && !x.includes("GEL EVOLUTION");
- if(CONFIG.tipo==="masglo-negra") return x.includes("GEL EVOLUTION");
- if(CONFIG.tipo==="masglo-bases") return x.includes("BASE ") || x.startsWith("BASE") || x.includes("CLINICAL");
- if(CONFIG.tipo==="masglo-brillos") return x.includes("BRILLO");
- if(CONFIG.tipo==="brescia-esmaltes") return x.includes("ESMALTE") && x.includes("BRESCIA");
- if(CONFIG.tipo==="brescia-bases") return x.includes("BASE") && x.includes("BRESCIA");
- if(CONFIG.tipo==="brescia-brillos") return x.includes("BRILLO") && x.includes("BRESCIA");
- return false;
-}
-function nombreCliente(n){
- return (n||"").replace(/\s+/g," ").trim()
-  .replace(/\s+MASGLO\s*$/i,"").replace(/\s+BRESCIA\s*$/i,"");
-}
-function dinero(n){return "$"+Number(n).toLocaleString("es-CO")}
-async function cargar(){
- const cont=document.getElementById("productos"), estado=document.getElementById("estado-carga");
- try{
-  const r=await fetch("inventario.json?"+Date.now()); const j=await r.json();
-  const arr=Object.values(j.productos||{}).filter(p=>coincide(p.nombre));
-  arr.sort((a,b)=>nombreCliente(a.nombre).localeCompare(nombreCliente(b.nombre),"es"));
-  estado.textContent=arr.length+" productos encontrados";
-  cont.innerHTML=arr.map(p=>{
-    const stock=Math.max(0,Number(p.disponible)||0);
-    return '<article class="opcion" style="cursor:default">'+
-      '<h3>'+nombreCliente(p.nombre)+'</h3>'+
-      (CONFIG.precio!==null?'<p style="font-size:20px;font-weight:700;color:#382b30;margin-bottom:8px">'+dinero(CONFIG.precio)+'</p>':'<p>Consulta el precio con Bella Shop.</p>')+
-      '<p style="font-weight:700;color:'+(stock>0?'#3f8b62':'#c54c68')+'">'+(stock>0?'Disponible: '+stock:'TEMPORALMENTE NO DISPONIBLE')+'</p>'+
-      '</article>';
-  }).join("") || '<p style="grid-column:1/-1;text-align:center">No encontramos productos en esta categoría.</p>';
- }catch(e){estado.textContent="No fue posible cargar el inventario."; cont.innerHTML="";}
-}
-cargar();
-</script>
+
 <script defer src="catalogo-common.js"></script>
 <script defer src="catalogo-public.js?v=sections-2"></script>
 </body>
