@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+<head><script src="../catalogo-sections.js?v=2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Bases Traslúcidas Queenigth | Bella Shop</title>
@@ -40,5 +40,5 @@ let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on"
 async function cargar(){try{const r=await fetch("../inventario.json?actualizacion="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();inventario=d.productos||{};$("estado").textContent="Selecciona una referencia."}catch(e){$("estado").textContent="No pudimos consultar el inventario.";$("estado").className="estado error";document.querySelectorAll(".ref").forEach(b=>b.disabled=true)}}
 pintarRefs();cargar();
 </script><script defer src="../catalogo-common.js"></script>
-<script defer src="../catalogo-public.js"></script>
+<script defer src="../catalogo-public.js?v=sections-2"></script>
 </body></html>

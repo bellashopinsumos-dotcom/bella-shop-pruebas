@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+<head><script src="../catalogo-sections.js?v=2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>Tips y Press On | Bella Shop</title>
@@ -74,5 +74,5 @@ async function cargar(){updateCartCount();activarFiltros();try{const r=await fet
 </script><script defer src="../catalogo-common.js?v=filtros-1"></script>
 <script>
 window.BellaCatalogIntegrate=async function(rows,B){const left=[],inv=await B.inventory();inventarioPorCodigo=inv;inventario=Object.values(inv);for(const row of rows){const f=row.filter_values||{},p=inv[row.code];if(!p||!['tips','press','pega-press'].includes(f.tipo)||(f.tipo!=='pega-press'&&!f.forma)){left.push(row);continue}const existing=PRODUCTOS.find(x=>buscarInventario(x)===p);if(existing){if(existing.imagenes?.length){left.push(row);continue}existing.imagen=B.media(row.image_path);existing.pastel=!!row.pastel;existing.tipo=f.tipo;existing.forma=f.tipo==='pega-press'?'':f.forma;existing.inventoryCode=row.code;continue}const name=B.htmlSafe(row.title),fmt=String(row.title).match(/\b\d+\s*(?:PCS|PIEZAS|ML|GR|G)\b/i)?.[0]||'';PRODUCTOS.push({id:'bs-'+row.id,tipo:f.tipo,forma:f.tipo==='pega-press'?'':f.forma,inventoryCode:row.code,pastel:!!row.pastel,nombre:name,marca:'BELLA SHOP',formato:B.htmlSafe(fmt),descripcion:'',imagen:B.media(row.image_path),refs:[row.code,p.referencia_interna].filter(Boolean),barcodes:[row.code,p.codigo_barras].filter(Boolean),nombres:[p.nombre],...(f.tipo==='press'&&f.color?{colores:[f.color]}:{})})}render();return left;};
-</script><script defer src="../catalogo-public.js?v=pega-press-1"></script>
+</script><script defer src="../catalogo-public.js?v=sections-2"></script>
 </body></html>
