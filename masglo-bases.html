@@ -845,7 +845,301 @@
   </style>
 
 
-</head>
+<style>.productos {
+      position: relative;
+      overflow: hidden;
+      padding: 58px 5% 75px;
+      background: #fffdfd;
+    }
+
+    .cara-seccion {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      object-fit: contain;
+      left: -70px;
+      bottom: -45px;
+      opacity: 0.035;
+      transform: rotate(-8deg);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .productos-contenido {
+      position: relative;
+      z-index: 2;
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    .productos-encabezado {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .productos-encabezado h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+      font-weight: 500;
+      color: #382b30;
+      margin-bottom: 9px;
+    }
+
+    .productos-encabezado p {
+      color: #806870;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .productos-grid {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    .saturados-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .producto-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,.97);
+      border: 1px solid #f0d8e1;
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(96, 42, 61, 0.08);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .producto-card:hover {
+      transform: translateY(-5px);
+      border-color: #e9bdcc;
+      box-shadow: 0 17px 38px rgba(96, 42, 61, 0.12);
+    }
+
+    .producto-imagen-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #fff7fa;
+      border-bottom: 1px solid #f5e3e9;
+    }
+
+    .producto-imagen {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Piloto: fondo aprobado por Bella Shop, optimizado como WebP. */
+    .fondo-catalogo-pastel {
+      background: #FCDCE5;
+    }
+    .fondo-catalogo-pastel .producto-imagen.imagen-completa {
+      background: transparent;
+      object-fit: contain;
+    }
+
+    .producto-card.agotado .producto-imagen {
+      opacity: .72;
+      filter: grayscale(.12);
+    }
+
+    .estado-producto {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      z-index: 2;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .5px;
+    }
+
+    .estado-disponible {
+      background: #edf8f1;
+      color: #458463;
+      border: 1px solid #d4eadc;
+    }
+
+    .estado-agotado {
+      background: #fff0f3;
+      color: #be4868;
+      border: 1px solid #f1ccd7;
+    }
+
+    .producto-info {
+      padding: 19px;
+    }
+
+    .producto-tipo {
+      color: #a17d89;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .producto-ref {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 25px;
+      font-weight: 500;
+      color: #3c2d32;
+      margin-bottom: 7px;
+    }
+
+    .producto-precio {
+      color: #d94a79;
+      font-size: 21px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .stock-producto {
+      min-height: 18px;
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2b8252;
+    }
+
+    .producto-card.agotado .stock-producto {
+      color: #b84260;
+    }
+
+    .producto-total {
+      color: #5f4851;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 17px;
+    }
+
+    .producto-total strong {
+      color: #d94a79;
+      font-size: 15px;
+    }
+
+    .producto-acciones {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .cantidad-producto {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #edced8;
+      border-radius: 14px;
+      background: #fff7fa;
+      overflow: hidden;
+      min-height: 46px;
+    }
+
+    .cantidad-producto button {
+      width: 36px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      color: #d94a79;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cantidad-producto input {
+      width: 38px;
+      border: 0;
+      outline: 0;
+      text-align: center;
+      background: transparent;
+      color: #47363c;
+      font-size: 14px;
+      font-weight: 900;
+      -moz-appearance: textfield;
+    }
+
+    .cantidad-producto input::-webkit-outer-spin-button,
+    .cantidad-producto input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .btn-agregar-producto {
+      min-height: 46px;
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 13px;
+      background: #de5b86;
+      color: white;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(210,70,115,.16);
+    }
+
+    .btn-agregar-producto:disabled,
+    .cantidad-producto button:disabled,
+    .cantidad-producto input:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+    }
+
+    .agotado-bloque {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 14px;
+      background: #fff1f4;
+      color: #bc4968;
+      border: 1px solid #f0cfda;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+
+.producto-card{display:flex;flex-direction:column;min-width:0}.producto-imagen-wrap{flex-shrink:0;background:#FCDCE5}.producto-imagen{object-fit:contain}.producto-info{display:flex;flex-direction:column;flex:1}.contenido-disponible,.contenido-agotado{margin-top:auto}.producto-ref{overflow-wrap:anywhere}.mas-stock-alert{color:#b84260;font-size:12px;margin-top:8px}.mas-stock-alert:empty{display:none}.mas-bases-empty{color:#806870;text-align:center;margin:15px auto 0}.producto-card .producto-info .producto-ref{line-height:1.15}.producto-card .stock-producto:empty{display:none}.productos-encabezado img{display:block;margin:0 auto 14px;width:170px;height:85px;object-fit:contain}.productos-encabezado{margin-bottom:26px}@media(max-width:950px){.saturados-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.productos{padding:38px 14px 50px}.saturados-grid{gap:12px}.producto-info{padding:12px}.producto-ref{font-size:19px}.producto-precio{font-size:18px}.producto-acciones{grid-template-columns:1fr;gap:8px}.cantidad-producto{min-height:39px}.cantidad-producto button{height:38px}.producto-total{margin-bottom:10px}.btn-agregar-producto{min-height:41px;padding:8px 5px;font-size:10px}.producto-tipo{font-size:10px}.agotado-bloque{padding:5px;font-size:10px}}@media(max-width:340px){.saturados-grid{grid-template-columns:1fr}}
+/* Visor de tonos MASGLO */
+    .producto-imagen-wrap > .foto-ampliar {position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:transparent;cursor:zoom-in;z-index:1;}
+    .foto-ampliar:focus-visible {outline:2px solid #d94a79;outline-offset:-4px;}
+    .lupa-foto {position:absolute;right:11px;bottom:11px;width:33px;height:33px;border:1px solid #efd6df;border-radius:50%;background:#fffefa;color:#b75b7c;display:grid;place-items:center;box-shadow:0 2px 8px #58324212;}
+    .lupa-foto svg {width:17px;height:17px;}
+    #masgloVisor {position:fixed;inset:0;margin:auto;padding:0;border:1px solid #f0d8e1;border-radius:24px;background:#fffdfd;color:#392b30;width:min(860px,94vw);max-width:94vw;max-height:94vh;max-height:94dvh;overflow:hidden;box-shadow:0 24px 90px #29141f35;}
+    #masgloVisor::backdrop {background:rgba(49,34,40,.55);backdrop-filter:blur(6px);}
+    #masgloVisor[open] {display:flex;flex-direction:column;}
+    .visor-barra {display:flex;align-items:center;justify-content:space-between;padding:17px 23px;gap:12px;}
+    .visor-marca {display:block;font-size:10px;letter-spacing:1.6px;font-weight:800;color:#ad7c8d;margin-bottom:4px;}
+    .visor-titulo {display:block;font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:500;line-height:1.1;}
+    .visor-cerrar {width:40px;height:40px;display:grid;place-items:center;border:1px solid #f0d8e1;border-radius:50%;background:#fff7fa;color:#855468;cursor:pointer;flex:none;}
+    .visor-cerrar svg,.visor-controles svg {width:19px;height:19px;}
+    .visor-zona {position:relative;margin:0 18px;flex:none;height:min(65vh,600px);height:min(65dvh,600px);background:#fdf0f5;border-radius:16px;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;}
+    .visor-zona.fondo-catalogo-pastel {background: #FCDCE5;}
+    .visor-zona img {position:absolute;left:50%;top:50%;max-width:none;max-height:none;display:block;width:auto;height:auto;transform-origin:center;pointer-events:none;user-select:none;-webkit-user-drag:none;}
+    .visor-pie {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 22px 17px;}
+    .visor-ayuda {color:#96717f;font-size:12px;line-height:1.4;margin:0;}
+    .visor-controles {display:flex;align-items:center;gap:4px;border:1px solid #f0d8e1;border-radius:999px;padding:3px;background:white;flex:none;}
+    .visor-controles button {display:grid;place-items:center;width:33px;height:33px;padding:0;border:0;border-radius:50%;background:transparent;color:#a14e6d;cursor:pointer;}
+    .visor-controles button:hover,.visor-cerrar:hover {background:#f9e7ef;}
+    .visor-controles button:disabled {opacity:.35;cursor:default;}
+    .visor-porcentaje {font-size:12px;font-weight:700;min-width:45px;text-align:center;color:#754958;}
+    .visor-controles button:focus-visible,.visor-cerrar:focus-visible {outline:2px solid #d94a79;outline-offset:2px;}
+    @media(max-width:600px){
+      #masgloVisor {width:calc(100vw - 20px);max-width:calc(100vw - 20px);border-radius:20px;}
+      .visor-barra {padding:14px 15px;}.visor-titulo{font-size:21px;}
+      .visor-zona{margin:0 9px;height:min(62vh,500px);height:min(62dvh,500px);border-radius:13px;}
+      .visor-pie{padding:12px 12px 15px;gap:8px;}.visor-ayuda{font-size:11px;}
+      .visor-controles button{width:34px;height:34px;}
+    }
+    @media(max-height:500px) and (orientation:landscape){.visor-zona{height:52dvh}.visor-barra{padding:8px 16px}.visor-pie{padding:6px 16px}.visor-titulo{font-size:18px}}
+
+</style></head>
 
 
 
@@ -957,15 +1251,30 @@
        SUBCATEGORÍAS
   ======================================= -->
 
-  <section class="seccion">
-    <img src="imagenes/Cara logo bellashop.png" alt="" class="cara-seccion">
-    <div class="titulo">
-      <img src="imagenes/logo-masglo.png" alt="MASGLO" style="width:170px;height:85px;object-fit:contain;margin:0 auto 14px;display:block;">
-      <h2>Bases Masglo</h2>
-      <p id="estado-carga" hidden>Próximamente nuevos productos.</p>
-    </div>
-    <div id="productos" class="opciones"></div>
-  </section>
+  <section class="productos"><div class="productos-contenido"><div class="productos-encabezado"><img src="imagenes/logo-masglo.png" alt="MASGLO"><h2>Bases Masglo</h2><p>Encuentra la base ideal para tus uñas.</p></div><div id="productos" class="productos-grid saturados-grid"></div><p id="masBasesEstado" class="mas-bases-empty" role="status"></p></div></section><template id="masBasesTemplate"><article class="producto-card">
+          <div class="producto-imagen-wrap">
+            
+            <img alt="" class="producto-imagen" loading="lazy" decoding="async">
+          </div>
+          <div class="producto-info">
+            <div class="producto-tipo">MASGLO · BASE</div>
+            <h3 class="producto-ref"></h3>
+            <div class="producto-precio"> c/u</div>
+            <div class="stock-producto"></div>
+            <div class="contenido-disponible">
+              <div class="producto-total">Total: <strong></strong></div>
+              <div class="producto-acciones">
+                <div class="cantidad-producto">
+                  <button type="button" aria-label="Restar cantidad">−</button>
+                  <input type="number" min="1" value="1" aria-label="Cantidad">
+                  <button type="button" aria-label="Sumar cantidad">+</button>
+                </div>
+                <button type="button" class="btn-agregar-producto">AGREGAR AL PEDIDO</button>
+              </div>
+            </div>
+            <div class="agotado-bloque contenido-agotado" style="display:none;">TEMPORALMENTE NO DISPONIBLE</div>
+          </div>
+        </article></template>
 
 
 
@@ -1136,7 +1445,138 @@
 
 
 
-<script defer src="catalogo-common.js"></script>
+<script>
+(()=>{
+ const grid=document.getElementById('productos'),tpl=document.getElementById('masBasesTemplate'),estado=document.getElementById('masBasesEstado');
+ const cart=()=>{try{const a=JSON.parse(localStorage.getItem('bellaShopCarrito')||'[]');return Array.isArray(a)?a:[]}catch{return []}};
+ const stock=p=>Math.max(0,Math.floor(Number(p?.disponible)||0)),price=p=>Number(p?.precio_venta);
+ window.BellaCatalogIntegrate=async(rows,B)=>{
+   let inv;try{inv=await B.inventory()}catch(e){estado.textContent='No fue posible verificar el inventario.';inv={};}
+   const ok=r=>stock(inv[r.code])>0&&price(inv[r.code])>0;
+   const sorted=[...rows].sort((a,b)=>Number(ok(b))-Number(ok(a))||a.title.localeCompare(b.title,'es'));
+   grid.replaceChildren();
+   for(const row of sorted){
+     const p=inv[row.code],n=stock(p),v=price(p),valid=Number.isFinite(v)&&v>0;
+     const t=tpl.content.firstElementChild.cloneNode(true),set=(q,value)=>{t.querySelector(q).textContent=value};
+     t.dataset.bsMediaId=String(row.id);t.dataset.codigoOdoo=row.code;t.dataset.ref=row.title;
+     const im=t.querySelector('.producto-imagen'),wrap=im.parentElement;im.src=B.media(row.image_path);im.alt=row.title;wrap.classList.add('fondo-catalogo-pastel');im.classList.add('imagen-completa');
+     set('.producto-ref',String(row.title||p?.nombre||row.code).toUpperCase());set('.producto-tipo','MASGLO · BASE');
+     set('.producto-precio',valid?B.money(v)+' c/u':'Precio no disponible');
+     const qty=t.querySelector('input'),minus=t.querySelector('.cantidad-producto button'),plus=t.querySelector('.cantidad-producto button:last-child'),buy=t.querySelector('.btn-agregar-producto'),msg=document.createElement('div');msg.className='mas-stock-alert';msg.setAttribute('role','status');t.querySelector('.contenido-disponible').append(msg);
+     const limit=()=>Math.max(0,n-cart().filter(x=>String(x.codigo||'')===row.code||String(x.referencia||'')===row.code).reduce((a,x)=>a+(Number(x.cantidad)||0),0));
+     function update(){const max=limit(),available=!!p&&valid&&max>0,q=Math.max(1,Math.min(max||1,Math.floor(Number(qty.value)||1)));qty.value=String(q);qty.max=String(max);qty.disabled=buy.disabled=!available;minus.disabled=!available||q<=1;plus.disabled=!available||q>=max;
+       t.classList.toggle('agotado',!p||n<=0||!valid);t.querySelector('.contenido-disponible').style.display=available?'':'none';t.querySelector('.contenido-agotado').style.display=available?'none':'';set('.contenido-agotado',!p?'CÓDIGO NO ENCONTRADO':!valid?'PRECIO NO DISPONIBLE':n<=0?'TEMPORALMENTE NO DISPONIBLE':'YA TIENES TODAS LAS UNIDADES EN TU PEDIDO');set('.stock-producto',available?max+' unidad'+(max===1?'':'es')+' disponible'+(max===1?'':'s'):'');set('.producto-total strong',available?B.money(q*v):'—');}
+     qty.value='1';qty.setAttribute('aria-label','Cantidad '+row.title);minus.onclick=()=>{qty.value=String(Number(qty.value)-1);update()};plus.onclick=()=>{qty.value=String(Number(qty.value)+1);update()};qty.oninput=qty.onchange=update;
+     buy.onclick=()=>{const q=Math.min(limit(),Math.max(1,Math.floor(Number(qty.value)||1)));if(!q||!valid)return;const c=cart(),id='BS:'+row.category+':'+row.code+':'+row.variant,hit=c.find(x=>x.clave===id);if(hit){hit.cantidad=(Number(hit.cantidad)||0)+q;hit.precio=v}else c.push({clave:id,key:id,codigo:row.code,nombre:row.title,referencia:row.reference||row.code,precio:v,cantidad:q,imagen:B.media(row.image_path)});try{localStorage.setItem('bellaShopCarrito',JSON.stringify(c));window.dispatchEvent(new Event('bellashop:cart'));update();estado.textContent='✓ '+row.title+' agregado al pedido';}catch{msg.textContent='No se pudo guardar el pedido.'}};
+     grid.append(t);update();document.dispatchEvent(new CustomEvent('bella:zoom-producto',{detail:im}));
+   }
+   const q=new URLSearchParams(location.search).get('bsq');if(q){const found=[...grid.children].find(t=>t.dataset.codigoOdoo===q||t.dataset.ref.toUpperCase()===q.toUpperCase());found?.scrollIntoView({block:'center'});}
+   return [];
+ };
+})();
+</script>
+<dialog id="masgloVisor" aria-labelledby="masgloVisorTitulo">
+    <div class="visor-barra"><div><span class="visor-marca">BELLA SHOP · MASGLO</span><span class="visor-titulo" id="masgloVisorTitulo">Vista del tono</span></div>
+      <button class="visor-cerrar" type="button" id="masgloCerrar" aria-label="Cerrar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="visor-zona" id="masgloZona"><img id="masgloFotoGrande" alt="" draggable="false"></div>
+    <div class="visor-pie">
+      <p class="visor-ayuda" id="masgloAyuda">Amplía la foto para ver el tono.</p>
+      <div class="visor-controles">
+        <button type="button" id="masgloMenos" aria-label="Reducir zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <span class="visor-porcentaje" id="masgloPorcentaje">100%</span>
+        <button type="button" id="masgloMas" aria-label="Ampliar zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button type="button" id="masgloReset" aria-label="Restablecer zoom" title="Restablecer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+  (() => {
+    const visor=document.getElementById('masgloVisor'), zona=document.getElementById('masgloZona'), foto=document.getElementById('masgloFotoGrande');
+    const mas=document.getElementById('masgloMas'), menos=document.getElementById('masgloMenos'), reset=document.getElementById('masgloReset');
+    const puntos=new Map();
+    let zoom=1,x=0,y=0,w=0,h=0,gesto=null,origen=null,overflowPrevio='',ultimoToque=null;
+    const limite=(n,a,b)=>Math.max(a,Math.min(b,n));
+    const local=(p)=>{const r=zona.getBoundingClientRect();return {x:p.x-r.left-r.width/2,y:p.y-r.top-r.height/2};};
+    function ajustar(){
+      if(!foto.naturalWidth||!zona.clientWidth)return;
+      const escala=Math.min(zona.clientWidth/foto.naturalWidth,zona.clientHeight/foto.naturalHeight);
+      w=foto.naturalWidth*escala;h=foto.naturalHeight*escala;
+      foto.style.width=w+'px';foto.style.height=h+'px';pintar();
+    }
+    function pintar(){
+      const bx=Math.max(0,(w*zoom-zona.clientWidth)/2),by=Math.max(0,(h*zoom-zona.clientHeight)/2);
+      x=limite(x,-bx,bx);y=limite(y,-by,by);
+      foto.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px)) scale('+zoom+')';
+      zona.style.cursor=zoom>1?'grab':'zoom-in';
+      menos.disabled=zoom<=1.001;mas.disabled=zoom>=3.999;reset.disabled=zoom<=1.001;
+      document.getElementById('masgloPorcentaje').textContent=Math.round(zoom*100)+'%';
+    }
+    function ampliar(n,p={x:0,y:0}){
+      const nuevo=limite(n,1,4),factor=nuevo/zoom;
+      x=p.x-(p.x-x)*factor;y=p.y-(p.y-y)*factor;zoom=nuevo;pintar();
+    }
+    function empezarGesto(){
+      const a=[...puntos.values()];
+      if(a.length>=2){const medio=local({x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2});
+        gesto={tipo:'pinza',dist:Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),medio,zoom,x,y};ultimoToque=null;
+      }else if(a.length===1){gesto={tipo:'arrastre',px:a[0].x,py:a[0].y,x,y};}else gesto=null;
+    }
+    function prepararZoom(img){
+      if(!img||img.parentElement.querySelector('.foto-ampliar'))return;
+      const b=document.createElement('button');b.type='button';b.className='foto-ampliar';
+      b.setAttribute('aria-label','Ampliar '+img.alt);
+      b.innerHTML='<span class="lupa-foto" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M10.5 7.5v6m-3-3h6"/></svg></span>';
+      img.parentElement.appendChild(b);
+      b.addEventListener('click',()=>{
+        origen=b;zoom=1;x=0;y=0;w=0;h=0;puntos.clear();gesto=null;ultimoToque=null;
+        foto.style.width='0px';foto.style.height='0px';foto.alt=img.alt;foto.src=img.currentSrc||img.src;
+        zona.classList.toggle('fondo-catalogo-pastel', img.parentElement.classList.contains('fondo-catalogo-pastel'));
+        document.getElementById('masgloVisorTitulo').textContent=img.closest('.producto-card').dataset.ref;
+        document.getElementById('masgloAyuda').textContent=matchMedia('(pointer:coarse)').matches?'Separa dos dedos para ampliar.':'Usa la rueda del ratón para ampliar.';
+        overflowPrevio=document.body.style.overflow;visor.showModal();document.body.style.overflow='hidden';ajustar();pintar();document.getElementById('masgloCerrar').focus({preventScroll:true});
+      });
+    }
+    document.querySelectorAll('.producto-imagen-wrap img.producto-imagen').forEach(prepararZoom);
+    document.addEventListener('bella:zoom-producto',e=>prepararZoom(e.detail));
+    foto.addEventListener('load',ajustar);
+    mas.addEventListener('click',()=>ampliar(zoom+.5));
+    menos.addEventListener('click',()=>ampliar(zoom-.5));
+    reset.addEventListener('click',()=>{zoom=1;x=0;y=0;pintar();});
+    document.getElementById('masgloCerrar').addEventListener('click',()=>visor.close());
+    visor.addEventListener('click',e=>{if(e.target===visor){const r=visor.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)visor.close();}});
+    visor.addEventListener('close',()=>{document.body.style.overflow=overflowPrevio;puntos.clear();gesto=null;foto.removeAttribute('src');if(origen)origen.focus({preventScroll:true});});
+    zona.addEventListener('wheel',e=>{e.preventDefault();ampliar(zoom*Math.exp(-e.deltaY*.002),local({x:e.clientX,y:e.clientY}));},{passive:false});
+    zona.addEventListener('dblclick',e=>{if(!matchMedia('(pointer:coarse)').matches)ampliar(zoom>1?1:2,local({x:e.clientX,y:e.clientY}));});
+    zona.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      puntos.set(e.pointerId,{x:e.clientX,y:e.clientY,inicioX:e.clientX,inicioY:e.clientY,t:Date.now(),multi:puntos.size>0});
+      if(puntos.size>1)puntos.forEach(p=>p.multi=true);
+      zona.setPointerCapture(e.pointerId);empezarGesto();
+    });
+    zona.addEventListener('pointermove',e=>{
+      const p=puntos.get(e.pointerId);if(!p||!gesto)return;
+      p.x=e.clientX;p.y=e.clientY;const a=[...puntos.values()];
+      if(a.length>=2&&gesto.tipo==='pinza'){
+        const medio=local({x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2});
+        const distancia=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+        zoom=limite(gesto.zoom*distancia/gesto.dist,1,4);
+        const f=zoom/gesto.zoom;x=medio.x-(gesto.medio.x-gesto.x)*f;y=medio.y-(gesto.medio.y-gesto.y)*f;pintar();
+      }else if(a.length===1&&gesto.tipo==='arrastre'){x=gesto.x+p.x-gesto.px;y=gesto.y+p.y-gesto.py;pintar();}
+    });
+    function terminar(e){
+      const p=puntos.get(e.pointerId);if(!p)return;puntos.delete(e.pointerId);
+      if(e.type==='pointerup'&&e.pointerType==='touch'&&!p.multi&&Date.now()-p.t<300&&Math.hypot(p.x-p.inicioX,p.y-p.inicioY)<10){
+        if(ultimoToque&&Date.now()-ultimoToque.t<320&&Math.hypot(p.x-ultimoToque.x,p.y-ultimoToque.y)<35){ampliar(zoom>1?1:2,local(p));ultimoToque=null;}
+        else ultimoToque={x:p.x,y:p.y,t:Date.now()};
+      }
+      empezarGesto();
+    }
+    ['pointerup','pointercancel','lostpointercapture'].forEach(evento=>zona.addEventListener(evento,terminar));
+    window.addEventListener('resize',()=>{if(visor.open)ajustar();});
+  })();
+  </script>
+<script defer src="catalogo-common.js?v=filtros-1"></script>
 <script defer src="catalogo-public.js?v=sections-2"></script>
 </body>
 
