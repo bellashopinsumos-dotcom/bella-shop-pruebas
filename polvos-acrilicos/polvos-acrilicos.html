@@ -168,12 +168,12 @@ function render(){
  $('acrilicos').innerHTML=available.filter(g=>!select.value||select.value===g.id).map(g=>{
  const visible=g.vs.filter(v=>stockReal(v)>0);let cards=[];
  if(g.id==='american'){
-  const neon=visible.filter(v=>v.compartido);
-  if(neon.length&&neon.some(v=>match(g,v)))cards.push(tarjeta('american','American Nails · Color Neón',neon,cart,'Los colores comparten un inventario. La cantidad corresponde al total.',{...neon[0],img:g.vs.find(v=>v.compartido)?.img||neon[0].img}));
+  const neon=visible.filter(v=>v.compartido&&!v.admin);
+  if(neon.length&&neon.some(v=>match(g,v)))cards.push(tarjeta('american','American Nails · Color Neón',neon,cart,'Los colores comparten un inventario. La cantidad corresponde al total.',{...neon[0],img:g.vs.find(v=>v.compartido&&!v.admin)?.img||neon[0].img}));
  }
  const groups=new Map();
- for(const v of visible){if(g.id==='american'&&v.compartido)continue;const id=v.cardGroup||v.id;if(!groups.has(id))groups.set(id,[]);groups.get(id).push(v)}
- for(const [id,vs] of groups){if(!vs.some(v=>match(g,v)))continue;const v=vs[0],title=v.cardName||(v.admin?v.nombre:g.nombre+' · '+v.etiqueta);cards.push(tarjeta(id,title,vs,cart))}
+ for(const v of visible){if(g.id==='american'&&v.compartido&&!v.admin)continue;const id=v.cardGroup||v.id;if(!groups.has(id))groups.set(id,[]);groups.get(id).push(v)}
+ for(const [id,vs] of groups){if(!vs.some(v=>match(g,v)))continue;const v=vs[0],title=v.cardName||(v.admin?v.nombre:g.nombre+' · '+v.etiqueta);cards.push(tarjeta(id,title,vs,cart,v.compartido?'Existencias compartidas entre los colores.':''))}
  if(!cards.length)return '';
  return '<section class="marca" id="grupo-'+esc(g.id)+'"><div class="acri-heading">'+(g.logo?'<img class="logo-marca" loading="lazy" src="'+esc(g.logo)+'" alt="">':'')+'<h3>'+esc(g.nombre)+'</h3><small>'+cards.length+' '+(cards.length===1?'producto':'productos')+'</small></div><div class="acri-cards">'+cards.join('')+'</div></section>';
  }).join('');
@@ -184,7 +184,7 @@ function guardar(v){
  const c=carritoActual(),s=restante(v,c),p=precioReal(v);if(s<=0||p===null)return false;
  const q=Math.max(1,Math.min(s,Math.floor(v.cantidad)||1)),ex=c.find(x=>coincide(x,v));
  if(ex){ex.cantidad=(Number(ex.cantidad)||0)+q;ex.precio=p}
- else c.push({key:v.key,clave:v.key,nombre:v.nombre,referencia:v.ref,codigo:v.codigo,precio:p,imagen:new URL(v.img,location.href).href,cantidad:q});
+ else c.push({key:v.key,clave:v.key,nombre:v.nombre+(v.admin&&v.compartido?' · Color: '+v.etiqueta:''),referencia:v.ref,codigo:v.codigo,precio:p,imagen:new URL(v.img,location.href).href,cantidad:q});
  try{localStorage.setItem('bellaShopCarrito',JSON.stringify(c))}catch{return false}
  v.cantidad=1;window.dispatchEvent(new Event('bellashop:cart'));return true;
 }
@@ -202,7 +202,7 @@ document.addEventListener('click',e=>{
 $('acriBuscar').addEventListener('input',render);$('acriMarca').addEventListener('change',render);
 function integrateAdmin(rows,B){
  const prev=new Map(variantes);gruposVista.splice(0,gruposVista.length,...baseGrupos.map(g=>({...g,vs:g.vs.map(v=>({...v,cantidad:prev.get(v.id)?.cantidad||1}))})));variantes.clear();for(const g of gruposVista)for(const v of g.vs)variantes.set(v.id,v);
- const known=['latin','cloe','american','canm','muna'];
+ const known=['latin','cloe','american','canm','muna'];const sharedCodes=new Set(rows.filter(r=>r.filter_values?.shared_colors).map(r=>normal(r.code)));
  const resolve=(r)=>{const n=B.norm([r.title,r.reference,r.filter_values?.multi_name,itemCodigo(r.code)?.nombre].join(' '));return normal(r.code)==='20-000'?'american':known.find(b=>n.includes(b.toUpperCase()))||'otros'};
  for(const row of rows){
   if(!row.image_path)continue;
@@ -212,12 +212,12 @@ function integrateAdmin(rows,B){
    if(original)for(const v of variantes.values())if(B.originalURL(new URL(v.img,location.href).href)===original)v.img=img;
    continue;
   }
-  if(!code)continue;
+  if(!code||(!f.shared_colors&&sharedCodes.has(normal(code))))continue;
   const brand=resolve(row);
   let g=gruposVista.find(x=>x.id===brand);
   if(!g){g={id:'otros',nombre:'Otros polvos acrílicos',logo:'',vs:[],nota:''};gruposVista.push(g)}
   const existing=[...variantes.values()].filter(v=>normal(v.codigo)===normal(code)||(itemCodigo(v.codigo)&&itemCodigo(v.codigo)===itemCodigo(code)));
-  if(normal(code)==='20-000'&&g.id==='american'&&existing.some(v=>v.compartido)){
+  if(!f.shared_colors&&normal(code)==='20-000'&&g.id==='american'&&existing.some(v=>v.compartido)){
    const generic=!row.variant||!['AMARILLO','ROSADO','AZUL','MORADO'].some(t=>B.norm([row.variant,row.reference].join(' ')).includes(t));
    if(generic)for(const v of existing.filter(v=>v.compartido))v.img=img;
    continue;
@@ -229,10 +229,11 @@ function integrateAdmin(rows,B){
    if(matches.length===1)matches[0].img=img;
    continue;
   }
+  if(f.shared_colors){for(const group of gruposVista)group.vs=group.vs.filter(v=>v.admin||!existing.includes(v));}
   const tone=String(f.multi_tone||row.reference||row.variant||row.title||code),detail=String(f.multi_size||String(row.title||'').match(/\b\d+(?:[.,]\d+)?\s*(?:GRAMOS|GR|G|OZ)\b/i)?.[0]||'');
   const ref=tone+(f.multi_size?' · '+f.multi_size:'');
   const id='bs-'+row.id;
-  const v={id,key:'BS:'+row.category+':'+code+':'+(row.variant||''),nombre:row.title||itemCodigo(code)?.nombre||tone,ref,etiqueta:tone,detalle:detail,codigo:code,img,cantidad:prev.get(id)?.cantidad||1,admin:true,cardGroup:f.multi_group?'carta-'+f.multi_group:undefined,cardName:f.multi_group?f.multi_name:undefined};
+  const v={id,key:'BS:'+row.category+':'+code+':'+(row.variant||''),nombre:row.title||itemCodigo(code)?.nombre||tone,ref,etiqueta:tone,detalle:detail,codigo:code,img,cantidad:prev.get(id)?.cantidad||1,admin:true,compartido:!!f.shared_colors,cardGroup:f.multi_group?'carta-'+f.multi_group:undefined,cardName:f.multi_group?f.multi_name:undefined};
   g.vs.push(v);variantes.set(id,v);
  }
  // Preserve chart order as published and keep all sizes of a chart together.
