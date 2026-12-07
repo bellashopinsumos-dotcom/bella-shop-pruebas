@@ -94,7 +94,7 @@ function integrar(rows,B){
   const chart=f.multi_group?'carta-'+f.multi_group:null;let g=chart?charts.get(chart):null;if(!g){g=grupoDe(brand);if(chart)charts.set(chart,g)}
   // An admin chart using a legacy SKU replaces its standalone representation, not the SKU itself.
   if(chart&&existing){const old=PRODUCTOS.indexOf(existing);for(const group of GRUPOS)group.indices=group.indices.filter(i=>i!==old)}
-  const x={id:'admin-'+row.id,nombre:chart?String(f.multi_name||name):name,marca:g.marca,formato:size,img,adminCode:code,cartKey:existing?clave(existing,p):'BS:'+row.category+':'+code+':'+(row.variant||''),chartGroup:chart,shared:!!f.shared_colors,chartName:chart?String(f.multi_name||name):null,tone:chart?[f.multi_tone||row.reference||code,f.multi_size].filter(Boolean).join(' · '):null};g.indices.push(PRODUCTOS.length);PRODUCTOS.push(x)
+  const x={id:'admin-'+row.id,nombre:chart?String(f.multi_name||name):name,marca:g.marca,formato:size,img,adminCode:code,cartKey:existing&&!f.shared_colors?clave(existing,p):'BS:'+row.category+':'+code+':'+(row.variant||''),chartGroup:chart,shared:!!f.shared_colors,chartName:chart?String(f.multi_name||name):null,tone:chart?[f.multi_tone||row.reference||code,f.multi_size].filter(Boolean).join(' · '):null};g.indices.push(PRODUCTOS.length);PRODUCTOS.push(x)
  }
  for(let i=GRUPOS.length-1;i>=0;i--)if(!GRUPOS[i].indices.length)GRUPOS.splice(i,1);
 }
