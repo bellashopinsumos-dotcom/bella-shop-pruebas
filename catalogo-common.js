@@ -7,7 +7,19 @@ const money=v=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',ma
 async function request(path,{token,method='GET',body,headers={}}={}){const h={apikey:key,...headers};if(token)h.Authorization='Bearer '+token;if(body&&!(body instanceof Blob)){h['Content-Type']='application/json';body=JSON.stringify(body)}const r=await fetch(api+path,{method,headers:h,body,cache:'no-store',signal:AbortSignal.timeout(25000)});const t=await r.text();let data;try{data=JSON.parse(t)}catch{data=t}if(!r.ok)throw Object.assign(Error(data?.message||data?.msg||data?.error_description||data?.error||('HTTP '+r.status)),{status:r.status});return data}
 const media=path=>api+'/storage/v1/object/public/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
 let invPromise;function inventory(){return invPromise??=(fetch(new URL('inventario.json',root),{cache:'no-store',signal:AbortSignal.timeout(25000)}).then(r=>{if(!r.ok)throw Error('Inventario no disponible');return r.json()}).then(d=>{if(!d.productos||typeof d.productos!=='object')throw Error('Inventario inválido');return d.productos}).catch(e=>{invPromise=null;throw e}))}
-async function rows(category,token){let all=[];for(let off=0;;off+=500){let q=new URLSearchParams({select:'*',order:'id.asc',limit:'500',offset:String(off)});if(category)q.set('category','eq.'+category);if(!token)q.set('published','eq.true');const a=await request('/rest/v1/bs_catalog_media?'+q,{token});if(!Array.isArray(a))throw Error('Catálogo inválido');all.push(...a);if(a.length<500)return all;}}
+
+/* Preserve the admin's pastel setting even in legacy/native product cards. */
+const bellaPhotoPrefs=new Map();let bellaPhotoObserver=null,bellaPhotoScheduled=false;
+function registerPhotoPrefs(list){
+ if(/(?:^|\/)admin-catalogo\.html$/i.test(location.pathname))return;
+ for(const r of list)if(r.image_path)bellaPhotoPrefs.set(media(r.image_path),r.pastel!==false);
+ if(!bellaPhotoObserver){const style=document.createElement('style');style.textContent='.bella-admin-pastel{background:#FCDCE5!important;background-image:none!important}.bella-admin-pastel>img,.bella-admin-pastel img.bella-admin-photo{background:transparent!important;background-image:none!important}img.bella-admin-pastel{background:#FCDCE5!important}';document.head.append(style);
+ bellaPhotoObserver=new MutationObserver(schedulePhotoPrefs);bellaPhotoObserver.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src','srcset']});}
+ schedulePhotoPrefs();
+}
+function schedulePhotoPrefs(){if(bellaPhotoScheduled)return;bellaPhotoScheduled=true;requestAnimationFrame(()=>{bellaPhotoScheduled=false;for(const im of document.images){const src=im.src,matched=bellaPhotoPrefs.get(src)===true;const old=im._bellaPastelWrap;const wrap=im.closest('.producto-imagen-wrap,.producto-img,.product-image,.visual,.imagen,.ver-foto,.bs-photo,.bs-chart-photo,.bs-zoom-area,.visor-area,.foto-item,.producto-imagen,.product-photo,.imagen-producto,.foto-producto,.imagen-wrap')||im;if(old&&(!matched||old!==wrap)){old.classList.remove('bella-admin-pastel');im.classList.remove('bella-admin-photo');im._bellaPastelWrap=null}if(matched){wrap.classList.add('bella-admin-pastel');im.classList.add('bella-admin-photo');im._bellaPastelWrap=wrap}}})}
+
+async function rows(category,token){let all=[];for(let off=0;;off+=500){let q=new URLSearchParams({select:'*',order:'id.asc',limit:'500',offset:String(off)});if(category)q.set('category','eq.'+category);if(!token)q.set('published','eq.true');const a=await request('/rest/v1/bs_catalog_media?'+q,{token});if(!Array.isArray(a))throw Error('Catálogo inválido');all.push(...a);if(a.length<500){if(!token)registerPhotoPrefs(all);return all;}}}
 function el(t,cls,txt){const e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
 function originalURL(path){try{const u=new URL(path,root);return u.origin===root.origin&&u.pathname.startsWith(root.pathname)?decodeURIComponent(u.pathname):''}catch{return ''}}
