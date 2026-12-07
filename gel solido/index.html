@@ -49,7 +49,7 @@ function botonesPresentacion(g){if(g.opciones.length===1&&g.opciones[0].tono==="
 function crear(){
  const grid=document.getElementById("grid"),selected=new Map([...grid.querySelectorAll('.producto')].map(t=>[t.dataset.clave,t.dataset.selected]));
  grid.replaceChildren();
- const sorted=grupos.map((g,i)=>({g,i})).sort((a,b)=>Number(b.g.opciones.some(o=>stock(o)>0&&precio(o)!==null))-Number(a.g.opciones.some(o=>stock(o)>0&&precio(o)!==null)));
+ const sorted=grupos.map((g,i)=>({g,i})).filter(({g})=>!g.shared||g.opciones.some(o=>stock(o)>0)).sort((a,b)=>Number(b.g.opciones.some(o=>stock(o)>0&&precio(o)!==null))-Number(a.g.opciones.some(o=>stock(o)>0&&precio(o)!==null)));
  for(const {g,i} of sorted){const t=document.createElement("article");t.className="producto";t.dataset.grupo=i;t.dataset.clave=g.clave;let j=g.opciones.findIndex(o=>o.codigo+'|'+o.tono===selected.get(g.clave));if(j<0)j=g.opciones.findIndex(o=>stock(o)>0&&precio(o)!==null);t.dataset.opcion=String(Math.max(0,j));t.dataset.stock="0";t.dataset.encontrado="false";t.innerHTML='<div class="imagen"><img src="'+esc(g.imagen)+'" alt="'+esc(g.nombre)+'" loading="lazy" decoding="async"><span class="badge">CONSULTANDO...</span></div><div class="info"><div class="marca">'+esc(g.marca.toUpperCase())+'</div><h3>'+esc(g.nombre)+'</h3><div class="formato">'+esc(g.formato)+'</div>'+botonesPresentacion(g)+'<div class="ref"></div><div class="precio"></div><div class="unidad">Precio por unidad</div><div class="stock"></div><div class="bloque-no">TEMPORALMENTE NO DISPONIBLE</div><div class="label">CANTIDAD</div><div class="cantidad-control"><button type="button" class="menos" aria-label="Restar cantidad" disabled>−</button><input class="cantidad" type="text" inputmode="numeric" aria-label="Cantidad" value="1" disabled><button type="button" class="mas" aria-label="Sumar cantidad" disabled>+</button></div><div class="total"><span>Total</span><strong></strong></div><button type="button" class="agregar" disabled>AGREGAR AL PEDIDO</button></div>';grid.appendChild(t);preparar(t,g);pintar(t,g)}
 }
 function pintar(t,g){const o=actual(t,g),p=o._producto||null,b=t.querySelector('.badge'),st=t.querySelector('.stock'),bl=t.querySelector('.bloque-no'),inp=t.querySelector('.cantidad'),menos=t.querySelector('.menos'),mas=t.querySelector('.mas'),ag=t.querySelector('.agregar'),price=precio(o),s=restante(g,o);
@@ -57,7 +57,7 @@ function pintar(t,g){const o=actual(t,g),p=o._producto||null,b=t.querySelector('
  const img=t.querySelector('.imagen img');img.src=o.imagen||g.imagen;img.alt=g.nombre;
  t.querySelector('.ref').textContent='Referencia: '+o.codigo;t.querySelector('.precio').textContent=price===null?'Precio no disponible':dinero(price);t.querySelector('.total strong').textContent=price===null?'—':dinero(price);inp.value='1';t.dataset.stock=String(s);t.dataset.encontrado=String(!!p);
  const ok=listo&&p&&price!==null&&s>0;t.classList.toggle('no-disponible',!ok);menos.disabled=true;mas.disabled=!ok||s<=1;inp.disabled=ag.disabled=!ok;
- if(ok){b.textContent='DISPONIBLE';st.textContent=s+' '+(s===1?'unidad disponible':'unidades disponibles');return}
+ if(ok){b.textContent='DISPONIBLE';st.textContent=s+' '+(g.shared?'unidades disponibles en total':s===1?'unidad disponible':'unidades disponibles');return}
  const msg=!listo?'CONSULTANDO INVENTARIO':!p?'CÓDIGO NO ENCONTRADO':price===null?'PRECIO NO DISPONIBLE':stock(o)>0?'YA TIENES TODAS LAS UNIDADES EN TU PEDIDO':'TEMPORALMENTE NO DISPONIBLE';b.textContent=!listo?'CONSULTANDO…':!p?'CÓDIGO NO ENCONTRADO':'NO DISPONIBLE';st.textContent='';bl.textContent=msg;
 }
 function normalizar(t){const inp=t.querySelector('.cantidad'),s=Number(t.dataset.stock)||0;let c=parseInt(inp.value,10);if(!Number.isFinite(c)||c<1)c=1;if(s>0&&c>s)c=s;inp.value=String(c);return c}
@@ -67,19 +67,21 @@ function mostrar(m){const x=document.getElementById('toast');x.textContent=m;x.c
 function actualizarTarjetas(){document.querySelectorAll('#grid .producto').forEach(t=>{const g=grupos[Number(t.dataset.grupo)];if(g)pintar(t,g)})}
 function integrar(rows,B){
  grupos.splice(0,grupos.length,...baseGrupos.map(g=>({...g,opciones:g.opciones.map(o=>({...o}))})));
- const charts=new Map(),seen=new Set();
+ const charts=new Map(),seen=new Set(),sharedCodes=new Set(rows.filter(r=>r.filter_values?.shared_colors).map(r=>norm(r.code)));
  for(const row of rows){if(!row.image_path)continue;const img=B.media(row.image_path),code=String(row.code||''),f=row.filter_values||{};
   if(row.original_image){const origin=B.originalURL(row.original_image);if(origin)for(const g of grupos){if(B.originalURL(new URL(g.imagen,location.href).href)===origin)g.imagen=img;for(const o of g.opciones)if(o.imagen&&B.originalURL(new URL(o.imagen,location.href).href)===origin)o.imagen=img}continue}
-  if(!code)continue;
+  if(!code||(!f.shared_colors&&sharedCodes.has(norm(code))))continue;
   const unique=(f.multi_group||'')+'|'+norm(code)+'|'+String(row.variant||'');if(seen.has(unique))continue;seen.add(unique);
   const p=buscarProducto(productos,code),existing=grupos.flatMap(g=>g.opciones.map(o=>({g,o}))).filter(({o})=>norm(o.codigo)===norm(code)||(p&&buscarProducto(productos,o.codigo)===p));
   if(!f.multi_group&&existing.length===1){existing[0].o.imagen=img;continue}
   const name=String(row.title||p?.nombre||code),brand=String(f.marca||name.match(/\b(ILU|CANM|QUEENIGHT|QUEENIGTH|MUNA|CLOE|LATIN|CHICS|MARA|AMERICAN)\b/i)?.[0]||'GEL SÓLIDO'),size=String(f.multi_size||name.match(/\b\d+(?:[.,]\d+)?\s*(?:ML|GRAMOS|GR|G)\b/i)?.[0]||'');
   const tone=f.multi_group?[f.multi_tone||row.reference||code,f.multi_size].filter(Boolean).join(' · '):String(row.variant||'Única presentación');
   const option={tono:tone,codigo:code,imagen:img,key:'BS:'+row.category+':'+code+':'+(row.variant||'')};
-  if(f.multi_group){let g=charts.get(f.multi_group);if(!g){g={marca:brand,nombre:String(f.multi_name||name),imagen:img,clave:'admin-carta-'+f.multi_group,formato:'',opciones:[]};charts.set(f.multi_group,g);grupos.push(g)}g.opciones.push(option)}
+  if(f.shared_colors){for(const item of grupos)if(!item.clave.startsWith('admin-carta-'))item.opciones=item.opciones.filter(o=>!existing.some(v=>v.o===o));}
+  if(f.multi_group){let g=charts.get(f.multi_group);if(!g){g={marca:brand,nombre:String(f.multi_name||name),imagen:img,clave:'admin-carta-'+f.multi_group,formato:'',shared:!!f.shared_colors,opciones:[]};charts.set(f.multi_group,g);grupos.push(g)}g.opciones.push(option)}
   else{grupos.push({marca:brand,nombre:name,imagen:img,clave:'admin-'+row.id,formato:size,opciones:[option]})}
  }
+ for(let i=grupos.length-1;i>=0;i--)if(!grupos[i].opciones.length)grupos.splice(i,1);
  for(const g of grupos)for(const o of g.opciones)o._producto=buscarProducto(productos,o.codigo);
 }
 async function cargar(){
