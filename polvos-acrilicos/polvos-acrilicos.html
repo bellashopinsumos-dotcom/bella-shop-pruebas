@@ -69,10 +69,17 @@
 .variantes .ver-foto .zoom-indicador{font-size:10px}
 @media(max-width:850px){.acrilicos-grid{grid-template-columns:1fr;max-width:560px}}
 @media(max-width:420px){.acrilicos-grid .variante{grid-template-columns:minmax(90px,35%) minmax(0,1fr)}.acrilicos-grid .marca{padding:16px 10px}}
+
+/* Catálogo unificado de acrílicos */
+.hero{min-height:210px;padding:36px 20px}.hero h1{font-size:clamp(32px,5vw,50px)}
+.contenido{padding:38px 5% 58px}.acri-tools{max-width:1180px;margin:20px auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.acri-tools input,.acri-tools select{min-height:44px;border:1px solid #edcbd6;border-radius:12px;background:white;padding:10px 14px;font:inherit;color:#503b43}.acri-tools input{flex:1;min-width:0;max-width:440px}
+.acrilicos-grid{max-width:1180px;display:flex;flex-direction:column;gap:30px;align-items:stretch}.acrilicos-grid .marca{background:transparent;border:0!important;box-shadow:none!important;padding:0;text-align:left}.acri-heading{display:flex;align-items:center;gap:12px;margin-bottom:14px;border-bottom:1px solid #efd9e1;padding-bottom:10px}.acri-heading .logo-marca{width:74px;height:40px;margin:0}.acrilicos-grid .acri-heading h3{margin:0;font:600 22px/1.15 Georgia,serif;text-align:left;color:#46323b}.acri-heading small{margin-left:auto;color:#806870;font-size:12px}
+.acri-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}.acri-card{min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #efd5df;border-radius:19px;overflow:hidden;box-shadow:0 5px 18px #6337470b}.acri-card .ver-foto{border-radius:0;background:#fbdde7;aspect-ratio:4/3}.acri-card .ver-foto img{height:100%;width:100%;object-fit:contain;aspect-ratio:auto}.acri-card .zoom-indicador{font-size:10px}.acri-info{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}.acri-name{font-size:15px;line-height:1.3;font-weight:800;overflow-wrap:anywhere;color:#513743;text-transform:uppercase}.acri-detail{color:#806870;font-size:12px}.acri-price{font-size:19px;color:#c84471;font-weight:900}.acri-stock{font-size:12px;color:#28794b;font-weight:700}.acri-stock.no{color:#9a5266}.acri-choices{display:flex;gap:6px;flex-wrap:wrap}.acri-choice{border:1px solid #e9b9cb;border-radius:999px;background:#fff7fa;color:#87425e;padding:8px 11px;min-height:36px;font-size:11px;font-weight:800;cursor:pointer;overflow-wrap:anywhere;max-width:100%}.acri-choice[aria-pressed=true]{background:#e65385;color:white;border-color:#e65385}.acri-choice:focus-visible,.agregar-variante:focus-visible{outline:2px solid #9a345b;outline-offset:2px}.acri-info .compra-variante{margin-top:auto;display:flex;flex-wrap:wrap;gap:7px;align-items:stretch}.acri-info .agregar-variante{flex:1;min-height:40px;border-radius:12px;font-size:11px}.acri-info .paso-cantidad button{height:40px}.acri-info .stock-compartido{text-align:left;font-size:11px;margin:0}.acri-empty{text-align:center;padding:28px 12px;color:#806870}
+@media(min-width:1150px){.acri-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:850px){.acrilicos-grid{max-width:100%}.acri-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.contenido{padding:25px 12px 45px}.hero{min-height:170px;padding:28px 15px}.hero p{font-size:14px}.acri-tools{gap:8px}.acri-tools input{width:100%;max-width:none;flex:1 1 100%}.acri-tools select{width:100%}.acri-cards{gap:10px}.acri-info{padding:10px;gap:7px}.acri-name{font-size:13px}.acri-price{font-size:17px}.acri-info .compra-variante{flex-direction:column}.acri-info .paso-cantidad{align-self:flex-start}.acri-heading h3{font-size:19px!important}.acri-choice{font-size:10px;padding:7px 9px}}@media(max-width:340px){.acri-cards{grid-template-columns:1fr}}
 </style></head><body>
 <header><a class="logo" href="../index.html"><img src="../imagenes/Logo Bellashop png.png" alt="Bella Shop"></a><div class="acciones"><a class="btn" href="../index.html">← VOLVER</a><a class="btn" href="../index.html">INICIO</a><a class="btn pedido" href="../carrito.html">🛍️ MI PEDIDO</a></div></header>
 <section class="hero"><img class="cara" src="../imagenes/Cara logo bellashop.png" alt=""><div class="hero-in"><h1>Polvos Acrílicos</h1><p>Encuentra polvos acrílicos en diferentes tonos, tamaños y presentaciones para tus creaciones. 💕✨</p></div></section>
-<section class="contenido"><h2>Escoge tus polvos acrílicos</h2><p style="margin-bottom:24px">Consulta directamente las existencias de cada tono y presentación. Toca cualquier foto para ampliarla.</p><div id="avisoInventario" class="aviso-inv" role="status">Consultando inventario actualizado...</div><div id="acrilicos" class="acrilicos-grid"></div></section>
+<section class="contenido"><h2>Escoge tus polvos acrílicos</h2><p style="margin-bottom:24px">Elige tu marca, tono y presentación. Solo mostramos productos con existencias.</p><div class="acri-tools"><input type="search" id="acriBuscar" placeholder="Buscar tono, marca o referencia…" aria-label="Buscar polvos acrílicos"><select id="acriMarca" aria-label="Filtrar por marca"><option value="">Todas las marcas</option></select></div><div id="avisoInventario" class="aviso-inv" role="status">Consultando inventario actualizado...</div><div id="acrilicos" class="acrilicos-grid"></div></section>
 <section class="contacto"><h2>¿Necesitas una ayudita? 💕</h2><p>Estamos aquí para ti ✨ Escríbenos, cuéntanos qué necesitas y con mucho gusto te ayudamos a encontrar tus productos favoritos. 💗</p><a class="wa" href="https://wa.me/573122002698" target="_blank" rel="noopener noreferrer">ESCRÍBENOS POR WHATSAPP</a><div class="redes">
 <a class="red" href="https://www.instagram.com/bellashop_byluisazu?stkn=eWhvYTluMzI2ZDcw" aria-label="Instagram Bella Shop" title="Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
 <a class="red" href="https://www.facebook.com/share/19W4wkJ3ZL/?mibextid=wwXIfr" aria-label="Facebook Bella Shop" title="Facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 21v-8h2.7l.4-3h-3.1V8.1c0-.9.2-1.5 1.6-1.5H17V4a22 22 0 0 0-2.4-.1c-2.4 0-4.1 1.5-4.1 4.2V10H8v3h2.5v8h3.2Z"/></svg></a>
@@ -129,43 +136,127 @@ grupo('cloe','Polvo Acrílico Cloe','../imagenes/logo cloe.png',Object.entries(c
 grupo('american','Polvo Acrílico American Nails · Color Neón','../imagenes/logo american.png',['AMARILLO','ROSADO','AZUL','MORADO'].map(r=>({codigo:'20-000',etiqueta:r,detalle:'5 g',precio:9000,img:'imagenes/polvo acrilico american.png',ref:r+' · 5 g',nombre:'Polvo Acrílico American Nails Color Neón',key:'20-000-'+r,compartido:true})),'Inventario compartido entre los cuatro tonos: la cantidad corresponde al total, no a cada color.');
 grupo('canm','Polvo Acrílico CANM','../imagenes/logo-canm.png',Object.entries(canmAcri).map(([r,x])=>({...x,etiqueta:r,detalle:'15 g',ref:r+' · 15 g',nombre:'Polvo Acrílico CANM',key:x.codigo})));
 grupo('muna','Polvo Acrílico Muna','../imagenes/logo muna.png',Object.entries(munaAcri).map(([r,x])=>({...x,etiqueta:'REF '+r,detalle:'40 g',ref:r,precio:18500,nombre:'Polvo Acrílico Muna',key:x.codigo+'-'+r})));
-function fotoHtml(v){return '<button type="button" class="ver-foto" aria-haspopup="dialog" aria-label="Ampliar '+esc(v.nombre+' '+v.ref)+'"><img loading="lazy" src="'+esc(v.img)+'" alt="'+esc(v.nombre+' '+v.ref)+'"><span class="zoom-indicador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg> Zoom</span></button>'}
-function varianteHtml(v,cart){
- const s=stock(v,cart),ok=s>0;
- const q=ok?Math.max(1,Math.min(s,v.cantidad)):0;if(ok)v.cantidad=q;
- const estado=s===0?'NO DISPONIBLE':s===null?(errorInventario?'DISPONIBILIDAD SIN CONFIRMAR':inventarioListo?'CÓDIGO NO ENCONTRADO':'CONSULTANDO EXISTENCIAS'):'● '+s+(v.compartido?' disponibles en total':s===1?' disponible':' disponibles');
- const controles=ok?'<div class="paso-cantidad"><button type="button" data-v="'+v.id+'" data-a="menos" aria-label="Restar unidad" '+(q<=1?'disabled':'')+'>−</button><output>'+q+'</output><button type="button" data-v="'+v.id+'" data-a="mas" aria-label="Sumar unidad" '+(q>=s?'disabled':'')+'>+</button></div><button type="button" class="agregar-variante" data-v="'+v.id+'" data-a="agregar">AGREGAR</button>':'<button type="button" class="agregar-variante" disabled>'+ (s===0?'AGOTADO':'NO DISPONIBLE PARA PEDIDO')+'</button>';
- return '<div class="variante '+(!ok?'agotada':'')+'" id="var-'+v.id+'">'+fotoHtml(v)+'<div class="variante-info"><span class="variante-ref">'+esc(v.etiqueta)+'</span><div class="variante-sub">'+esc(v.detalle)+'</div><div class="variante-precio">'+money(v.precio)+'</div><div class="'+(ok?'variante-stock':'aviso-agotado')+'">'+estado+'</div><div class="compra-variante">'+controles+'</div></div></div>';
+
+const baseGrupos=gruposVista.map(g=>({...g,vs:g.vs.map(v=>({...v}))}));
+const selecciones=new Map();
+let adminError=false,loadingInventory=false,loadingAdmin=false;
+function itemKey(v){const p=itemCodigo(v.codigo);return p?normal(p.codigo||p.referencia_interna||v.codigo):normal(v.codigo)}
+function stockReal(v){const p=itemCodigo(v.codigo),n=Number(p?.disponible);return inventarioListo&&p&&p.disponible!=null&&Number.isFinite(n)?Math.max(0,Math.floor(n)):0}
+function precioReal(v){const n=Number(itemCodigo(v.codigo)?.precio_venta);return Number.isFinite(n)&&n>0?n:null}
+function usado(v,cart){const p=itemCodigo(v.codigo),k=itemKey(v);return cart.filter(x=>coincide(x,v)||normal(x.codigo)===normal(v.codigo)||normal(x.codigo)===k||(x.codigo&&p&&itemCodigo(x.codigo)===p)||(!x.codigo&&String(x.key||x.clave||'').startsWith(v.codigo+'-'))).reduce((n,x)=>n+Math.max(0,Number(x.cantidad)||0),0)}
+function restante(v,cart=carritoActual()){return Math.max(0,stockReal(v)-usado(v,cart))}
+function fotoHtml(v,titulo){return '<button type="button" class="ver-foto" aria-haspopup="dialog" aria-label="Ampliar '+esc(titulo)+'"><img loading="lazy" decoding="async" src="'+esc(v.img)+'" alt="'+esc(titulo)+'"><span class="zoom-indicador">Ver grande</span></button>'}
+function tarjeta(id,titulo,vs,cart,nota='',foto=null){
+ const opciones=vs.length>1||id==='american' || id.startsWith('carta-');
+ let v=vs.find(x=>x.id===selecciones.get(id));
+ if(!opciones)v=vs[0];
+ if(v&&stockReal(v)<=0)v=null;
+ const s=v?restante(v,cart):0,p=v?precioReal(v):null,ok=!!v&&s>0&&p!==null;
+ if(v&&ok)v.cantidad=Math.max(1,Math.min(s,v.cantidad||1));
+ const q=ok?v.cantidad:1;
+ const controles='<div class="paso-cantidad"><button type="button" data-v="'+esc(v?.id||'')+'" data-a="menos" aria-label="Restar unidad" '+(!ok||q<=1?'disabled':'')+'>−</button><output>'+q+'</output><button type="button" data-v="'+esc(v?.id||'')+'" data-a="mas" aria-label="Sumar unidad" '+(!ok||q>=s?'disabled':'')+'>+</button></div><button type="button" class="agregar-variante" data-v="'+esc(v?.id||'')+'" data-a="agregar" '+(!ok?'disabled':'')+'>AGREGAR AL CARRITO</button>';
+ const chips=opciones?'<div class="acri-detail">'+(id==='american'?'Selecciona el color':'Selecciona tono o presentación')+'</div><div class="acri-choices">'+vs.map(x=>'<button type="button" class="acri-choice" data-card="'+esc(id)+'" data-select="'+esc(x.id)+'" aria-pressed="'+String(v===x)+'">'+esc(id==='american'?x.etiqueta:x.ref||x.etiqueta)+'</button>').join('')+'</div>':'';
+ const estado=!v?'Elige una opción para continuar':s<=0?'Ya tienes todas las unidades en tu carrito':p===null?'Precio no disponible':s+(v.compartido?' unidades en total':s===1?' unidad disponible':' unidades disponibles');
+ return '<article class="acri-card">'+fotoHtml(foto||v||vs[0],titulo)+'<div class="acri-info" id="var-'+esc(v?.id||id)+'"><h4 class="acri-name">'+esc(titulo)+'</h4>'+chips+(v&&v.detalle?'<div class="acri-detail">'+esc(v.detalle)+'</div>':'')+'<div class="acri-price">'+(p!==null?money(p):v?'—':'Selecciona una opción')+'</div><div class="acri-stock '+(!ok?'no':'')+'">'+esc(estado)+'</div>'+(nota?'<div class="stock-compartido">'+esc(nota)+'</div>':'')+'<div class="compra-variante">'+controles+'</div></div></article>';
 }
 function render(){
- const cart=carritoActual();
- $('acrilicos').innerHTML=gruposVista.map(g=>{
- const vs=[...g.vs].sort((a,b)=>Number(stock(b,cart)>0)-Number(stock(a,cart)>0));
- return '<article class="marca" id="grupo-'+g.id+'"><img class="logo-marca" src="'+g.logo+'" alt=""><h3>'+esc(g.nombre)+'</h3>'+(g.nota?'<div class="stock-compartido">'+esc(g.nota)+'</div>':'')+'<div class="variantes">'+vs.map(v=>varianteHtml(v,cart)).join('')+'</div></article>';
+ const cart=carritoActual(),select=$('acriMarca'),brand=select.value,query=normal($('acriBuscar').value).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const available=gruposVista.filter(g=>g.vs.some(v=>stockReal(v)>0));
+ const brands=[['','Todas las marcas'],...available.map(g=>[g.id,g.id==='otros'?'Otras marcas':g.id==='american'?'American Nails':g.id==='latin'?'Latin Nails':g.id.toUpperCase()])];
+ select.innerHTML=brands.map(([id,name])=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('');select.value=brands.some(x=>x[0]===brand)?brand:'';
+ const match=(g,v)=>normal([g.nombre,v.nombre,v.etiqueta,v.ref,v.codigo,v.detalle,v.cardName].join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(query);
+ $('acrilicos').innerHTML=available.filter(g=>!select.value||select.value===g.id).map(g=>{
+ const visible=g.vs.filter(v=>stockReal(v)>0);let cards=[];
+ if(g.id==='american'){
+  const neon=visible.filter(v=>v.compartido);
+  if(neon.length&&neon.some(v=>match(g,v)))cards.push(tarjeta('american','American Nails · Color Neón',neon,cart,'Los colores comparten un inventario. La cantidad corresponde al total.',{...neon[0],img:g.vs.find(v=>v.compartido)?.img||neon[0].img}));
+ }
+ const groups=new Map();
+ for(const v of visible){if(g.id==='american'&&v.compartido)continue;const id=v.cardGroup||v.id;if(!groups.has(id))groups.set(id,[]);groups.get(id).push(v)}
+ for(const [id,vs] of groups){if(!vs.some(v=>match(g,v)))continue;const v=vs[0],title=v.cardName||(v.admin?v.nombre:g.nombre+' · '+v.etiqueta);cards.push(tarjeta(id,title,vs,cart))}
+ if(!cards.length)return '';
+ return '<section class="marca" id="grupo-'+esc(g.id)+'"><div class="acri-heading">'+(g.logo?'<img class="logo-marca" loading="lazy" src="'+esc(g.logo)+'" alt="">':'')+'<h3>'+esc(g.nombre)+'</h3><small>'+cards.length+' '+(cards.length===1?'producto':'productos')+'</small></div><div class="acri-cards">'+cards.join('')+'</div></section>';
  }).join('');
+ if(inventarioListo&&!$('acrilicos').innerHTML)$('acrilicos').innerHTML='<p class="acri-empty">'+(query||select.value?'No encontramos productos disponibles con este filtro.':'Por ahora no hay polvos acrílicos disponibles.')+'</p>';
+ $('avisoInventario').textContent=errorInventario?'No pudimos consultar el inventario. Vuelve a abrir o recargar la página.':!inventarioListo?'Consultando inventario actualizado…':adminError?'No pudimos consultar los productos del administrador. Se muestran los productos del catálogo original.':'';
 }
-window.BellaCatalogIntegrate=async function(rows,B){const inv=await B.inventory(),left=[];for(const row of rows){const p=inv[row.code];if(!p){left.push(row);continue}const n=B.norm(row.title),brand=['latin','cloe','american','canm','muna'].find(b=>n.includes(b.toUpperCase())),g=gruposVista.find(g=>g.id===brand);if(!g){left.push(row);continue}const existing=g.vs.filter(v=>v.codigo===row.code);if(existing.length===1&&!row.variant){existing[0].img=B.media(row.image_path);existing[0].precio=Number(p.precio_venta);continue}if(existing.length){left.push(row);continue}const ref=row.title.match(/\bREF\.?\s+(.+)$/i)?.[1]||row.reference||row.code;const v={id:g.id+'-bs-'+row.id,key:'BS:'+row.code+':'+row.variant,nombre:row.title,ref,etiqueta:ref,detalle:row.title.match(/\b\d+\s*(?:G|GR)\b/i)?.[0]||'',codigo:row.code,precio:Number(p.precio_venta)||0,img:B.media(row.image_path),cantidad:1};g.vs.push(v);variantes.set(v.id,v)}if(inventarioListo)render();return left;};
 function guardar(v){
- const c=carritoActual(),s=stock(v,c);if(s===null||s<=0)return false;
+ const c=carritoActual(),s=restante(v,c),p=precioReal(v);if(s<=0||p===null)return false;
  const q=Math.max(1,Math.min(s,Math.floor(v.cantidad)||1)),ex=c.find(x=>coincide(x,v));
- if(ex)ex.cantidad=(Number(ex.cantidad)||0)+q;
- else c.push({key:v.key,nombre:v.nombre,referencia:v.ref,codigo:v.codigo,precio:v.precio,imagen:v.img,cantidad:q});
- localStorage.setItem('bellaShopCarrito',JSON.stringify(c));v.cantidad=1;return true;
+ if(ex){ex.cantidad=(Number(ex.cantidad)||0)+q;ex.precio=p}
+ else c.push({key:v.key,clave:v.key,nombre:v.nombre,referencia:v.ref,codigo:v.codigo,precio:p,imagen:new URL(v.img,location.href).href,cantidad:q});
+ try{localStorage.setItem('bellaShopCarrito',JSON.stringify(c))}catch{return false}
+ v.cantidad=1;window.dispatchEvent(new Event('bellashop:cart'));return true;
 }
 let avisoTimer;
 function avisoPedido(t){const e=$('toastAcrilicos');e.textContent=t;e.classList.add('visible');clearTimeout(avisoTimer);avisoTimer=setTimeout(()=>e.classList.remove('visible'),2400)}
 document.addEventListener('click',e=>{
+ const choose=e.target.closest('button[data-select]');if(choose){selecciones.set(choose.dataset.card,choose.dataset.select);render();return}
  const b=e.target.closest('button[data-v]');if(!b||b.disabled||!inventarioListo)return;
  const v=variantes.get(b.dataset.v);if(!v)return;
- if(b.dataset.a==='agregar'){const ok=guardar(v);render();avisoPedido(ok?'Agregado a tu pedido 💗':'No hay más unidades disponibles');return}
- const s=stock(v);if(!(s>0))return;
+ if(b.dataset.a==='agregar'){const ok=guardar(v);render();if(!ok)avisoPedido('No hay más unidades o no se pudo guardar el pedido');return}
+ const s=restante(v);if(!(s>0))return;
  v.cantidad=Math.max(1,Math.min(s,v.cantidad+(b.dataset.a==='mas'?1:-1)));
- const fila=$('var-'+v.id);fila.querySelector('output').textContent=v.cantidad;fila.querySelector('[data-a="menos"]').disabled=v.cantidad<=1;fila.querySelector('[data-a="mas"]').disabled=v.cantidad>=s;
+ const fila=$('var-'+v.id);if(fila){fila.querySelector('output').textContent=v.cantidad;fila.querySelector('[data-a="menos"]').disabled=v.cantidad<=1;fila.querySelector('[data-a="mas"]').disabled=v.cantidad>=s}
 });
+$('acriBuscar').addEventListener('input',render);$('acriMarca').addEventListener('change',render);
+function integrateAdmin(rows,B){
+ const prev=new Map(variantes);gruposVista.splice(0,gruposVista.length,...baseGrupos.map(g=>({...g,vs:g.vs.map(v=>({...v,cantidad:prev.get(v.id)?.cantidad||1}))})));variantes.clear();for(const g of gruposVista)for(const v of g.vs)variantes.set(v.id,v);
+ const known=['latin','cloe','american','canm','muna'];
+ const resolve=(r)=>{const n=B.norm([r.title,r.reference,r.filter_values?.multi_name,itemCodigo(r.code)?.nombre].join(' '));return normal(r.code)==='20-000'?'american':known.find(b=>n.includes(b.toUpperCase()))||'otros'};
+ for(const row of rows){
+  if(!row.image_path)continue;
+  const img=B.media(row.image_path),f=row.filter_values||{},code=String(row.code||'');
+  if(row.original_image){
+   const original=B.originalURL(row.original_image);
+   if(original)for(const v of variantes.values())if(B.originalURL(new URL(v.img,location.href).href)===original)v.img=img;
+   continue;
+  }
+  if(!code)continue;
+  const brand=resolve(row);
+  let g=gruposVista.find(x=>x.id===brand);
+  if(!g){g={id:'otros',nombre:'Otros polvos acrílicos',logo:'',vs:[],nota:''};gruposVista.push(g)}
+  const existing=[...variantes.values()].filter(v=>normal(v.codigo)===normal(code)||(itemCodigo(v.codigo)&&itemCodigo(v.codigo)===itemCodigo(code)));
+  if(normal(code)==='20-000'&&g.id==='american'&&existing.some(v=>v.compartido)){
+   const generic=!row.variant||!['AMARILLO','ROSADO','AZUL','MORADO'].some(t=>B.norm([row.variant,row.reference].join(' ')).includes(t));
+   if(generic)for(const v of existing.filter(v=>v.compartido))v.img=img;
+   continue;
+  }
+  if(!f.multi_group&&existing.length===1){const v=existing[0];v.img=img;continue}
+  if(!f.multi_group&&existing.length>1){
+   const ref=B.norm([row.variant,row.reference,row.title].join(' '));
+   const matches=existing.filter(v=>ref.includes(B.norm(v.etiqueta))&&(!v.detalle||ref.includes(B.norm(v.detalle))));
+   if(matches.length===1)matches[0].img=img;
+   continue;
+  }
+  const tone=String(f.multi_tone||row.reference||row.variant||row.title||code),detail=String(f.multi_size||String(row.title||'').match(/\b\d+(?:[.,]\d+)?\s*(?:GRAMOS|GR|G|OZ)\b/i)?.[0]||'');
+  const ref=tone+(f.multi_size?' · '+f.multi_size:'');
+  const id='bs-'+row.id;
+  const v={id,key:'BS:'+row.category+':'+code+':'+(row.variant||''),nombre:row.title||itemCodigo(code)?.nombre||tone,ref,etiqueta:tone,detalle:detail,codigo:code,img,cantidad:prev.get(id)?.cantidad||1,admin:true,cardGroup:f.multi_group?'carta-'+f.multi_group:undefined,cardName:f.multi_group?f.multi_name:undefined};
+  g.vs.push(v);variantes.set(id,v);
+ }
+ // Preserve chart order as published and keep all sizes of a chart together.
+ const chartGroups=new Map();for(const g of gruposVista)for(const v of g.vs)if(v.cardGroup&&!chartGroups.has(v.cardGroup))chartGroups.set(v.cardGroup,g);
+ for(const g of gruposVista)for(const v of [...g.vs])if(v.cardGroup&&chartGroups.get(v.cardGroup)!==g){g.vs.splice(g.vs.indexOf(v),1);chartGroups.get(v.cardGroup).vs.push(v)}
+ render();
+}
+async function refrescarInventario(){
+ if(loadingInventory)return;loadingInventory=true;
+ try{const r=await fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Inventario no disponible');const d=await r.json();if(!d||!d.productos||typeof d.productos!=='object')throw Error('Inventario inválido');inventario=d.productos;inventarioListo=true;errorInventario=false}
+ catch(e){errorInventario=true;inventarioListo=false;console.warn(e)}finally{loadingInventory=false;render()}
+}
+async function refrescarAdmin(){
+ const B=window.BellaCatalog;if(!B||loadingAdmin)return;loadingAdmin=true;
+ try{let rows=await B.rows('polvos-acrilicos/polvos-acrilicos.html');if(window.BellaSections?.ready){await window.BellaSections.ready;rows=rows.filter(r=>!window.BellaSections.isBlocked(r.category));if(window.BellaSections.isBlocked('polvos-acrilicos/polvos-acrilicos.html'))return}adminError=false;integrateAdmin(rows,B)}catch(e){adminError=true;console.warn('Catálogo admin',e);render()}finally{loadingAdmin=false}
+}
+async function refrescar(){await refrescarInventario();await refrescarAdmin()}
 window.addEventListener('storage',e=>{if(e.key==='bellaShopCarrito'||e.key===null)render()});
-window.addEventListener('pageshow',()=>{if(inventarioListo)render()});
+window.addEventListener('bellashop:cart',render);
+document.addEventListener('DOMContentLoaded',refrescar);
+window.addEventListener('pageshow',e=>{if(e.persisted)refrescar()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refrescar()});
+setInterval(()=>{if(!document.hidden)refrescar()},60000);
 render();
-fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Inventario no disponible');return r.json()}).then(d=>{if(!d||!d.productos||typeof d.productos!=='object')throw Error('Inventario inválido');inventario=d.productos;inventarioListo=true;$('avisoInventario').textContent='';render()}).catch(e=>{errorInventario=true;$('avisoInventario').textContent='No pudimos consultar el inventario. Recarga la página para intentarlo nuevamente.';render();console.error(e)});
 </script><div id="toastAcrilicos" class="toast-polygel" role="status"></div>  <dialog class="visor-muna" id="visor-muna" aria-labelledby="visor-titulo">
     <div class="visor-cabecera"><div><span class="visor-marca">BELLA SHOP · POLVOS ACRÍLICOS</span><h2 id="visor-titulo">Imagen del producto</h2></div><button class="visor-cerrar" type="button" aria-label="Cerrar imagen" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <div class="visor-area" id="visor-area"><img class="visor-imagen" id="visor-imagen" alt="" draggable="false"></div>
@@ -230,5 +321,5 @@ fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=
     if(window.ResizeObserver)new ResizeObserver(ajustar).observe(area);else window.addEventListener("resize",ajustar);
   })();
   </script><script defer src="../catalogo-common.js?v=filtros-1"></script>
-<script defer src="../catalogo-public.js?v=sections-2"></script>
+
 </body></html>
