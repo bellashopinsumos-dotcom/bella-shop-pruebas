@@ -1567,6 +1567,8 @@ function carrito(){try{const x=JSON.parse(localStorage.getItem('bellaShopCarrito
 function guardarCarrito(x){localStorage.setItem('bellaShopCarrito',JSON.stringify(x));actualizarCarrito()}
 function actualizarCarrito(){$('numeroCarrito').textContent=carrito().reduce((s,x)=>s+Math.max(0,Number(x.cantidad)||0),0)}
 function referenciaInventario(cfg){return String(cfg.referencia||cfg.codigo)}
+function claveStock(cfg){return normal(cfg.inventoryCode||encontrar(cfg)?.codigo||referenciaInventario(cfg))}
+function imagenCarrito(cfg){return !cfg.imagen?'':/^https?:\/\//i.test(cfg.imagen)?cfg.imagen:'herramientas/'+cfg.imagen}
 function registrosGrupo(cfg){
  return (cfg.proveedores||[]).map(x=>({cfg:{...cfg,...x,proveedores:null},p:encontrar(x)})).filter(x=>x.p);
 }
@@ -1579,7 +1581,7 @@ function encontrar(cfg){
    return {...registros[0].p,disponible:registros.reduce((s,x)=>s+stockDe(x.p),0),precio_venta:Math.min(...precios),precio_maximo:Math.max(...precios)};
  }
  // Las variantes comparten la referencia real en inventario.json.
- for(const clave of [cfg.referencia,cfg.codigo,cfg.codigo_barras]){
+ for(const clave of [cfg.inventoryCode,cfg.codigo,cfg.referencia,cfg.codigo_barras]){
    const p=indiceInventario.get(normal(clave));
    if(p)return p;
  }
@@ -1595,11 +1597,11 @@ function codigoStockEnCarrito(item){
  const codigo=normal(item.baseRef||item.referencia||item.codigo);
  // Interpretar también carritos anteriores que pudieron guardar un código de color.
  const cfg=HERRAMIENTAS.find(x=>normal(x.codigo)===codigo);
- return cfg?normal(referenciaInventario(cfg)):codigo;
+ return cfg?claveStock(cfg):normal(indiceInventario.get(codigo)?.codigo||codigo);
 }
 function cantidadEnCarrito(cfg){
  if(cfg.proveedores)return cfg.proveedores.reduce((s,x)=>s+cantidadEnCarrito(x),0);
- const clave=normal(referenciaInventario(cfg));
+ const clave=claveStock(cfg);
  return carrito().filter(x=>codigoStockEnCarrito(x)===clave)
    .reduce((a,x)=>a+Math.max(0,Number(x.cantidad)||0),0);
 }
@@ -1618,7 +1620,7 @@ function agregar(cfg,p,q){
  if(!p){notificar('Código no encontrado');return}
  const referencia=String(p.referencia_interna||referenciaInventario(cfg));
  // Cada color ocupa una línea distinta del carrito, pero descuenta del mismo stock DEJA164.
- const nombreCarrito=cfg.nombre+(cfg.colorElegido?' · '+cfg.colorElegido:'');
+ const nombreCarrito=cfg.nombre+(cfg.colorElegido&&!cfg.color?' · '+cfg.colorElegido:'');
  const clave='Herramienta - '+normal(cfg.codigo)+(cfg.colorElegido?' - '+normal(cfg.colorElegido):'');
  const limite=stockDe(p)-cantidadEnCarrito(cfg);
  if(limite<=0){notificar('Temporalmente no disponible');return}
@@ -1628,15 +1630,15 @@ function agregar(cfg,p,q){
    item.cantidad=Number(item.cantidad||0)+cantidad;
    item.precio=Number(p.precio_venta||0);
    item.nombre=nombreCarrito;
-   if(cfg.colorElegido)item.color=cfg.colorElegido;
-   if(cfg.imagen)item.imagen='herramientas/'+cfg.imagen;
+   if(cfg.colorElegido||cfg.color)item.color=cfg.colorElegido||cfg.color;
+   if(cfg.imagen)item.imagen=imagenCarrito(cfg);
  }else{
    lista.push({clave,nombre:nombreCarrito,marca:'Bella Shop',referencia,
      codigo:String(p.codigo_barras||p.codigo_original_odoo||p.codigo||cfg.codigo),
      precio:Number(p.precio_venta||0),cantidad,
-     imagen:cfg.imagen?'herramientas/'+cfg.imagen:'',
-     baseRef:referenciaInventario(cfg),
-     ...(cfg.colorElegido?{color:cfg.colorElegido}:{})});
+     imagen:imagenCarrito(cfg),
+     baseRef:claveStock(cfg),
+     ...(cfg.colorElegido||cfg.color?{color:cfg.colorElegido||cfg.color}:{})});
  }
  guardarCarrito(lista);notificar(nombreCarrito+' agregado a tu pedido 💕');mostrar();
 }
@@ -1856,10 +1858,37 @@ async function iniciar(){
   mostrar();
  }
 }
-const iniciarHerramientasPromesa=(async()=>{for(let i=0;!window.BellaCatalog&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,50));const B=window.BellaCatalog;try{if(!B)throw Error('Catálogo común no disponible');await window.BellaProductVisibility?.ready;await B.visibilityLoad();HERRAMIENTAS.splice(0,HERRAMIENTAS.length,...B.filterNative('herramientas/index.html',HERRAMIENTAS))}catch(e){console.warn('Visibilidad',e)}return iniciar()})();
-window.BellaCatalogIntegrate=async function(rows,B){await iniciarHerramientasPromesa;const left=[],inv=await B.inventory();for(const row of rows){const p=inv[row.code],tipo=row.filter_values?.herramienta;if(!p||!tipo||!ORDEN_FILTROS.includes(tipo)){left.push(row);continue}const existing=HERRAMIENTAS.find(x=>String(x.codigo)===row.code||String(x.codigo_barras)===row.code);if(existing){if(existing.variantes?.length||row.variant){left.push(row);continue}existing.imagen=B.media(row.image_path);continue}HERRAMIENTAS.push({codigo:row.code,codigo_barras:p.codigo_barras||row.code,referencia:p.referencia_interna||row.code,nombre:row.title,tipo,imagen:B.media(row.image_path)})}crearFiltros();mostrar();return left};
+function separarHerramientas(items){
+ return items.flatMap(x=>!x.variantes?.length?[x]:x.variantes.map(v=>({...x,variantes:[],color:v.color,colorElegido:v.color,nombre:x.nombre+' · '+v.color,imagen:v.imagen||x.imagen,referencia:x.referencia||x.codigo})));
+}
+const herramientasOriginales=separarHerramientas(HERRAMIENTAS);
+const iniciarHerramientasPromesa=(async()=>{for(let i=0;!window.BellaCatalog&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,50));const B=window.BellaCatalog;try{if(!B)throw Error('Catálogo común no disponible');await window.BellaProductVisibility?.ready;await B.visibilityLoad();HERRAMIENTAS.splice(0,HERRAMIENTAS.length,...separarHerramientas(B.filterNative('herramientas/index.html',HERRAMIENTAS)))}catch(e){console.warn('Visibilidad',e)}return iniciar()})();
+window.BellaCatalogIntegrate=async function(rows,B){
+ await iniciarHerramientasPromesa;const left=[],inv=await B.inventory();
+ for(const row of rows){
+  const p=inv[row.code],tipo=row.filter_values?.herramienta;
+  if(!p||!tipo||!ORDEN_FILTROS.includes(tipo)){left.push(row);continue}
+  const aliases=new Set([row.code,p.codigo,p.referencia_interna,p.codigo_barras].filter(Boolean).map(normal));
+  const sameCode=x=>[x.inventoryCode,x.codigo,x.referencia,x.codigo_barras].some(v=>v&&aliases.has(normal(v)));
+  const tone=String(row.filter_values?.multi_tone||row.variant||'').trim(),img=B.media(row.image_path);
+  if(tone){
+   const sameColor=x=>sameCode(x)&&normal(x.color)===normal(tone);
+   const existing=HERRAMIENTAS.find(sameColor);
+   if(existing){existing.imagen=img;existing.inventoryCode=row.code;continue}
+   // A disabled historical color must not be revived by a second photo publication.
+   if(herramientasOriginales.some(sameColor))continue;
+   const title=normal(row.title).endsWith(' · '+normal(tone))?row.title:row.title+' · '+tone;
+   HERRAMIENTAS.push({codigo:'media:'+row.id,inventoryCode:row.code,codigo_barras:p.codigo_barras||row.code,referencia:p.referencia_interna||row.reference||row.code,nombre:title,color:tone,tipo,imagen:img});continue;
+  }
+  const matching=HERRAMIENTAS.filter(sameCode);
+  if(matching.length===1&&!matching[0].color){matching[0].imagen=img;continue}
+  if(matching.length||herramientasOriginales.some(sameCode)){left.push(row);continue}
+  HERRAMIENTAS.push({codigo:row.code,inventoryCode:row.code,codigo_barras:p.codigo_barras||row.code,referencia:p.referencia_interna||row.code,nombre:row.title,tipo,imagen:img});
+ }
+ crearFiltros();mostrar();return left;
+};
 </script>
 <script defer src="../catalogo-common.js?v=visibilidad-4"></script>
-<script defer src="../catalogo-public.js?v=sections-2"></script>
+<script defer src="../catalogo-public.js?v=colores-independientes-1"></script>
 </body>
 </html>
