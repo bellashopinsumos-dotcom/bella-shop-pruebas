@@ -1837,6 +1837,10 @@
       mensaje +=
         "🩷 " + producto.nombre + "\n";
 
+      if (producto.color) {
+        mensaje += "Color / detalle: " + producto.color + "\n";
+      }
+
       if (producto.referencia) {
         mensaje +=
           "Referencia: " +
