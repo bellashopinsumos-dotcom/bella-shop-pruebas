@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<head><script src="catalogo-sections.js?v=2"></script>
+<head><script src="catalogo-sections.js?v=visibilidad-4"></script>
 
   <meta charset="UTF-8">
 
@@ -1419,7 +1419,9 @@
     }
     return card;
   }
-  var temporizadorToast;\n  function mostrarToast(m){var t=document.getElementById("toast");if(!t)return;t.textContent=m;t.classList.add("mostrar");clearTimeout(temporizadorToast);temporizadorToast=setTimeout(function(){t.classList.remove("mostrar");},2200);}\n  function render(){
+  var temporizadorToast;
+  function mostrarToast(m){var t=document.getElementById("toast");if(!t)return;t.textContent=m;t.classList.add("mostrar");clearTimeout(temporizadorToast);temporizadorToast=setTimeout(function(){t.classList.remove("mostrar");},2200);}
+  function render(){
     var grid=document.getElementById("gridProductos");
     if(!grid) return;
     grid.innerHTML="";
@@ -1428,12 +1430,12 @@
   render();
   fetch("inventario.json?actualizacion="+Date.now(),{cache:"no-store"})
     .then(function(r){return r.json();})
-    .then(function(d){inventario=d.productos||{};render();})
+    .then(async function(d){inventario=d.productos||{};const B=window.BellaCatalog;if(B)await B.whenVisibility(()=>{productosPagina=productosPagina.filter(p=>!B.nativeDisabled('top-matte.html',p))});render();})
     .catch(function(){});
 })();
 </script>
 
-<script defer src="catalogo-common.js"></script>
+<script defer src="catalogo-common.js?v=visibilidad-4"></script>
 <script defer src="catalogo-public.js?v=sections-2"></script>
 </body>
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script src="catalogo-sections.js?v=2"></script>
+<head><script src="catalogo-sections.js?v=visibilidad-4"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Top Coat (Brillo) | Bella Shop</title>
 <style>
@@ -33,8 +33,8 @@ function cambiar(a,d){const g=grupos[Number(a.dataset.g)],inp=a.querySelector(".
 async function cargar(){try{const r=await fetch("inventario.json?actualizacion="+Date.now(),{cache:"no-store"});const d=await r.json(),ps=d.productos||{};grupos.forEach(g=>g.opciones.forEach(o=>o._p=buscar(ps,o.codigo)))}catch(e){console.error(e)}document.querySelectorAll(".producto").forEach(a=>pintar(a,grupos[Number(a.dataset.g)]))}
 function carrito(){try{const c=JSON.parse(localStorage.getItem("bellaShopCarrito"));return Array.isArray(c)?c:[]}catch(e){return[]}}
 function agregar(a,g){const o=opcion(a,g),stock=Number(a.dataset.stock)||0;if(a.dataset.ok!=="1")return toast("Código no encontrado en inventario.");if(stock<=0)return toast("Producto temporalmente no disponible.");let n=Math.max(1,parseInt(a.querySelector(".cant").value)||1),c=carrito(),clave=g.clave+"-"+o.codigo.toLowerCase(),x=c.find(i=>i.clave===clave),actual=x?Number(x.cantidad)||0:0,disp=stock-actual;if(disp<=0)return toast("Ya tienes todas las unidades disponibles. 💕");n=Math.min(n,disp);if(x)x.cantidad=actual+n;else c.push({clave,nombre:`Top Coat ${g.marca}${o.ml?" "+o.ml:""}`,referencia:o.codigo,precio:o.precio,cantidad:n,imagen:g.imagen,tipo:"individual"});localStorage.setItem("bellaShopCarrito",JSON.stringify(c));a.querySelector(".cant").value="1";total(a,g,true);toast(`Top Coat ${g.marca} agregado a tu pedido 💕`)}
-let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("mostrar");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("mostrar"),3000)}crear();cargar();
+let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("mostrar");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("mostrar"),3000)}document.addEventListener('DOMContentLoaded',()=>{const B=window.BellaCatalog;const run=()=>{if(B){grupos.splice(0,grupos.length,...B.filterGrouped('top-coat.html',grupos));}crear();cargar();};if(B)B.whenVisibility(run);else run()},{once:true});
 </script>
-<script defer src="catalogo-common.js"></script>
+<script defer src="catalogo-common.js?v=visibilidad-4"></script>
 <script defer src="catalogo-public.js?v=sections-2"></script>
 </body></html>

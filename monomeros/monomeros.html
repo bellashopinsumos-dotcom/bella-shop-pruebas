@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script src="../catalogo-sections.js?v=2"></script>
+<head><script src="../catalogo-sections.js?v=visibilidad-4"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Monómeros | Bella Shop</title>
@@ -44,9 +44,9 @@ function preparar(t,g){const input=t.querySelector('.cantidad');t.querySelectorA
 async function cargarInventario(){try{const r=await fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('Inventario');const datos=await r.json(),productos=datos.productos||{};productosMonomero.forEach(g=>g.opciones.forEach(o=>o._producto=buscarProducto(productos,o.codigo)));document.querySelectorAll('.producto').forEach(t=>{const g=productosMonomero[Number(t.dataset.grupo)];const disponible=g.opciones.findIndex(o=>o._producto&&Math.max(0,Math.floor(Number(o._producto.disponible)||0))>0);t.dataset.opcion=disponible>=0?disponible:0;pintar(t,g)})}catch(e){console.error(e);document.querySelectorAll('.producto').forEach(t=>pintar(t,productosMonomero[Number(t.dataset.grupo)]))}}
 function carrito(){try{const c=JSON.parse(localStorage.getItem('bellaShopCarrito'));return Array.isArray(c)?c:[]}catch(e){return[]}}
 function agregar(t,g){const o=opcionActual(t,g),stock=Number(t.dataset.stock)||0;if(t.dataset.encontrado!=='true')return toast('Código no encontrado en inventario.');if(stock<=0)return toast('Producto temporalmente no disponible.');const input=t.querySelector('.cantidad');let cantidad=Math.max(1,parseInt(input.value)||1),c=carrito(),clave=g.clave+'-'+String(o.codigo).toLowerCase(),ex=c.find(x=>x.clave===clave),actual=ex?Number(ex.cantidad)||0:0,disp=stock-actual;if(disp<=0)return toast('Ya tienes todas las unidades disponibles en tu pedido. 💕');cantidad=Math.min(cantidad,disp);if(ex)ex.cantidad=actual+cantidad;else c.push({clave,nombre:g.nombre+' '+o.ml,referencia:o.codigo,precio:o.precio,cantidad,imagen:'monomeros/'+g.imagen,tipo:'individual'});localStorage.setItem('bellaShopCarrito',JSON.stringify(c));input.value='1';t.querySelector('.total strong').textContent=dinero(o.precio);toast(g.nombre+' '+o.ml+' agregado 💕')}
-let tm;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('mostrar');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('mostrar'),2200)}crearTarjetas();cargarInventario();
+let tm;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('mostrar');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('mostrar'),2200)}document.addEventListener('DOMContentLoaded',()=>{const B=window.BellaCatalog;const run=()=>{if(B){productosMonomero.splice(0,productosMonomero.length,...B.filterGrouped('monomeros/monomeros.html',productosMonomero));}crearTarjetas();cargarInventario();};if(B)B.whenVisibility(run);else run()},{once:true});
 </script>
-<script defer src="../catalogo-common.js"></script>
+<script defer src="../catalogo-common.js?v=visibilidad-4"></script>
 <script defer src="../catalogo-public.js?v=sections-2"></script>
 </body>
 </html>

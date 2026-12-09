@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script src="catalogo-sections.js?v=2"></script>
+<head><script src="catalogo-sections.js?v=visibilidad-4"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Líquido Moldeador | Bella Shop</title>
@@ -226,9 +226,9 @@ function agregarProducto(i){
 
 fetch("inventario.json?actualizacion="+Date.now(),{cache:"no-store"})
  .then(r=>{if(!r.ok)throw new Error("inventario");return r.json()})
- .then(d=>{
+ .then(async d=>{
    inventario=d.productos||d||{};
-   productos.forEach((_,i)=>pintarProducto(i));
+   const B=window.BellaCatalog;if(B)await B.whenVisibility(()=>{});productos.forEach((p,i)=>{if(B?.nativeDisabled('liquido-moldeador.html',p)){const card=document.getElementById('estado-'+i)?.closest('article');if(card){card.style.setProperty('display','none','important');card.inert=true;}return;}pintarProducto(i)});
  })
  .catch(()=>{
    productos.forEach((_,i)=>{
@@ -239,7 +239,7 @@ fetch("inventario.json?actualizacion="+Date.now(),{cache:"no-store"})
    });
  });
 </script>
-<script defer src="catalogo-common.js"></script>
+<script defer src="catalogo-common.js?v=visibilidad-4"></script>
 <script defer src="catalogo-public.js?v=sections-2"></script>
 </body>
 </html>

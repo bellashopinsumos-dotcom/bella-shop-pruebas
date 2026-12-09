@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script src="../catalogo-sections.js?v=2"></script>
+<head><script src="../catalogo-sections.js?v=visibilidad-4"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fff8fa">
@@ -1856,10 +1856,10 @@ async function iniciar(){
   mostrar();
  }
 }
-const iniciarHerramientasPromesa=(async()=>{for(let i=0;!window.BellaCatalog&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,50));const B=window.BellaCatalog;try{if(!B)throw Error('Catálogo común no disponible');await B.visibilityLoad();HERRAMIENTAS.splice(0,HERRAMIENTAS.length,...B.filterNative('herramientas/index.html',HERRAMIENTAS))}catch(e){console.warn('Visibilidad',e)}return iniciar()})();
+const iniciarHerramientasPromesa=(async()=>{for(let i=0;!window.BellaCatalog&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,50));const B=window.BellaCatalog;try{if(!B)throw Error('Catálogo común no disponible');await window.BellaProductVisibility?.ready;await B.visibilityLoad();HERRAMIENTAS.splice(0,HERRAMIENTAS.length,...B.filterNative('herramientas/index.html',HERRAMIENTAS))}catch(e){console.warn('Visibilidad',e)}return iniciar()})();
 window.BellaCatalogIntegrate=async function(rows,B){await iniciarHerramientasPromesa;const left=[],inv=await B.inventory();for(const row of rows){const p=inv[row.code],tipo=row.filter_values?.herramienta;if(!p||!tipo||!ORDEN_FILTROS.includes(tipo)){left.push(row);continue}const existing=HERRAMIENTAS.find(x=>String(x.codigo)===row.code||String(x.codigo_barras)===row.code);if(existing){if(existing.variantes?.length||row.variant){left.push(row);continue}existing.imagen=B.media(row.image_path);continue}HERRAMIENTAS.push({codigo:row.code,codigo_barras:p.codigo_barras||row.code,referencia:p.referencia_interna||row.code,nombre:row.title,tipo,imagen:B.media(row.image_path)})}crearFiltros();mostrar();return left};
 </script>
-<script defer src="../catalogo-common.js?v=visibilidad-2"></script>
+<script defer src="../catalogo-common.js?v=visibilidad-4"></script>
 <script defer src="../catalogo-public.js?v=sections-2"></script>
 </body>
 </html>
