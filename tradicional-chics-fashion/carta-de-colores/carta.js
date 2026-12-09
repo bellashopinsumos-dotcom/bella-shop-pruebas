@@ -31,6 +31,7 @@ function renderReferencias(){
  const grid=document.getElementById("tonosChics"),productos=datos(),extra=[...new Set(productos.map(p=>p.ref))].filter(r=>!refsCarta.includes(r)&&!["G1","G9"].includes(r)).sort((a,b)=>a.localeCompare(b,"es",{numeric:true}));
  grid.replaceChildren();
  for(const ref of [...refsCarta,...extra]){
+  const V=window.BellaProductVisibility;if(V?.allMatching(p=>{const n=normalizar(p.nombre),m=n.match(/\bREF\.?\s*([A-Z0-9]+)/);if(!m||!n.includes('ESMALTE COMERCIAL')||!/12\s*ML/.test(n)||!n.includes('CHICS FASHION'))return false;const base=ref==='1P'||ref==='21P'?ref.slice(0,-1):ref;if(refNorm(m[1])!==base)return false;return ref==='1P'||ref==='21P'?/\bPINCEL\b/.test(n):ref==='1'||ref==='21'?/\bBROCHA\b/.test(n):true}))continue;
   const estado=estadoInventario==="listo"?estadoRef(ref,productos):"loading",b=document.createElement("button"),sw=document.createElement("span"),label=document.createElement("span");
   b.type="button";b.className="chics-ref "+estado;b.dataset.ref=ref;b.setAttribute("aria-pressed",String(elegidos.has(ref)));b.setAttribute("aria-label","Referencia "+ref+" · "+(mensajes[estado]||"Inventario no disponible"));b.title=mensajes[estado]||"Inventario no disponible";b.disabled=estado==="loading";
   sw.className="chics-swatch";sw.setAttribute("aria-hidden","true");
