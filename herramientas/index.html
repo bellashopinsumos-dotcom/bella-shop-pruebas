@@ -1874,21 +1874,21 @@ window.BellaCatalogIntegrate=async function(rows,B){
   if(tone){
    const sameColor=x=>sameCode(x)&&normal(x.color)===normal(tone);
    const existing=HERRAMIENTAS.find(sameColor);
-   if(existing){existing.imagen=img;existing.inventoryCode=row.code;continue}
+   if(existing){existing.imagen=img;existing.inventoryCode=row.code;if(row.filter_values?.display_edited)existing.nombre=B.displayName?B.displayName(row):row.title+' · '+tone;continue}
    // A disabled historical color must not be revived by a second photo publication.
    if(herramientasOriginales.some(sameColor))continue;
    const title=normal(row.title).endsWith(' · '+normal(tone))?row.title:row.title+' · '+tone;
    HERRAMIENTAS.push({codigo:'media:'+row.id,inventoryCode:row.code,codigo_barras:p.codigo_barras||row.code,referencia:p.referencia_interna||row.reference||row.code,nombre:title,color:tone,tipo,imagen:img});continue;
   }
   const matching=HERRAMIENTAS.filter(sameCode);
-  if(matching.length===1&&!matching[0].color){matching[0].imagen=img;continue}
+  if(matching.length===1&&!matching[0].color){matching[0].imagen=img;if(row.filter_values?.display_edited)matching[0].nombre=row.title;continue}
   if(matching.length||herramientasOriginales.some(sameCode)){left.push(row);continue}
   HERRAMIENTAS.push({codigo:row.code,inventoryCode:row.code,codigo_barras:p.codigo_barras||row.code,referencia:p.referencia_interna||row.code,nombre:row.title,tipo,imagen:img});
  }
  crearFiltros();mostrar();return left;
 };
 </script>
-<script defer src="../catalogo-common.js?v=visibilidad-4"></script>
-<script defer src="../catalogo-public.js?v=colores-independientes-1"></script>
+<script defer src="../catalogo-common.js?v=editar-nombre-1"></script>
+<script defer src="../catalogo-public.js?v=editar-nombre-1"></script>
 </body>
 </html>
