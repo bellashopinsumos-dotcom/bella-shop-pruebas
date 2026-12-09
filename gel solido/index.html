@@ -91,13 +91,13 @@ async function cargar(){
  const B=window.BellaCatalog;
  if(B){try{if(window.BellaSections?.ready){await window.BellaSections.ready;if(window.BellaSections.isBlocked('gel solido/index.html')){loading=false;return}}
  const cats=['gel solido/index.html','gel-nail-art/gel-solido.html'];const found=await Promise.all(cats.map(c=>B.rows(c)));adminRows=found.flat().filter(r=>!window.BellaSections?.isBlocked?.(r.category));adminError=false}catch(e){adminError=true;console.warn('Catálogo admin',e)}
- integrar(adminRows,B)}else{adminError=true;for(const g of grupos)for(const o of g.opciones)o._producto=buscarProducto(productos,o.codigo)}
+ integrar(adminRows,B);try{await B.visibilityLoad();const originals=new Set(baseGrupos.map(g=>g.clave));const next=grupos.flatMap(g=>originals.has(g.clave)?B.filterGrouped('gel solido/index.html',[g]):[g]);grupos.splice(0,grupos.length,...next)}catch(e){console.warn('Visibilidad',e)}}else{adminError=true;for(const g of grupos)for(const o of g.opciones)o._producto=buscarProducto(productos,o.codigo)}
  crear();aviso.textContent=!listo?'No pudimos consultar el inventario. Recarga la página.':adminError?'No se pudieron actualizar los productos del administrador.':'';
  loading=false;
 }
 document.addEventListener('DOMContentLoaded',cargar);window.addEventListener('storage',e=>{if(e.key==='bellaShopCarrito'||e.key===null)actualizarTarjetas()});window.addEventListener('pageshow',e=>{if(e.persisted)cargar()});
 </script>
-<script defer src="../catalogo-common.js?v=gel-integrado-1"></script>
+<script defer src="../catalogo-common.js?v=visibilidad-2"></script>
 
 </body>
 </html>
