@@ -34,3 +34,34 @@ dom.then(()=>{
 window.addEventListener('pageshow',e=>{if(e.persisted){C.ready=refresh(true);C.ready.then(()=>{apply();document.dispatchEvent(new Event('bellashop:sections-ready'))}).catch(()=>{});}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-checkedAt>=cacheMs){C.ready=refresh();C.ready.then(()=>{apply();document.dispatchEvent(new Event('bellashop:sections-ready'))}).catch(()=>{});}});
 })();
+
+/* Control global de referencias, independiente del inventario real. */
+(()=>{'use strict';
+ const script=document.currentScript;if(!script||script.hasAttribute('data-admin')||window.BellaProductVisibility)return;
+ const root=new URL('.',script.src),api='https://xpnfdyfnaromfwkontid.supabase.co/rest/v1/bs_catalog_visibility',key='sb_publishable_rDPaAHVm_DuCL7FBvQZ12Q_B24XlTcl',rawFetch=window.fetch.bind(window),normal=v=>String(v??'').trim().toUpperCase();
+ let disabled=new Set(),aliases=new Map(),hiddenRows=[],rawRows={},checked=false;
+ function remember(data){if(!data?.productos||typeof data.productos!=='object'||Array.isArray(data.productos))return;rawRows=data.productos;const a=new Map();for(const [code,p] of Object.entries(rawRows)){const id=normal(code);for(const value of [code,p.codigo,p.codigo_original_odoo,p.codigo_barras,p.referencia_interna]){const k=normal(value);if(!k)continue;if(!a.has(k))a.set(k,id);else if(a.get(k)!==id)a.set(k,null)}}aliases=a;hiddenRows=Object.entries(rawRows).filter(([k])=>disabled.has(normal(k)))}
+ const isHidden=v=>{if(v==null||!String(v).trim())return false;const n=normal(v);return disabled.has(Object.hasOwn(rawRows,String(v).trim())?n:aliases.get(n)||n)};
+ function allMatching(test){let found=false;for(const [code,p] of Object.entries(rawRows)){if(!test(p,code))continue;found=true;if(!isHidden(code))return false}return found}
+ async function load(){try{const rows=[];for(let off=0;;off+=500){const q=new URLSearchParams({select:'item_key,code,disabled',disabled:'eq.true',order:'item_key.asc',limit:'500',offset:String(off)});const r=await rawFetch(api+'?'+q,{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('Visibilidad no disponible');const batch=await r.json();if(!Array.isArray(batch))throw Error('Visibilidad inválida');rows.push(...batch);if(batch.length<500)break}
+ disabled=new Set(rows.flatMap(r=>{try{const k=JSON.parse(r.item_key);return Array.isArray(k)&&k[0]==='inventory'&&k[1]?[normal(k[1])]:[]}catch{return []}}));
+ if(disabled.size){try{const r=await rawFetch(new URL('inventario.json',root),{cache:'no-store',signal:AbortSignal.timeout(20000)});if(r.ok)remember(await r.json())}catch(e){console.warn('Alias de inventario',e)}}checked=true;
+ }catch(e){console.warn('Visibilidad comercial',e)}}
+ const ready=load();window.BellaProductVisibility={ready,isHidden,allMatching,get checked(){return checked},get hiddenRows(){return hiddenRows.slice()},get active(){return disabled.size>0}};
+ function inventoryURL(input){try{const u=new URL(typeof input==='string'||input instanceof URL?input:input.url,location.href);return /\/inventario\.json$/i.test(u.pathname)&&(u.origin===root.origin||u.hostname==='raw.githubusercontent.com'&&u.pathname.includes('/bellashopinsumos-dotcom/bella-shop-pruebas/'))}catch{return false}}
+ window.fetch=async function(input,init){if(!inventoryURL(input))return rawFetch(input,init);const [r]=await Promise.all([rawFetch(input,init),ready]);if(!r.ok||!disabled.size)return r;try{const d=await r.clone().json();if(!d?.productos||typeof d.productos!=='object'||Array.isArray(d.productos))return r;remember(d);const productos=Object.fromEntries(Object.entries(d.productos).filter(([code])=>!disabled.has(normal(code))));const headers=new Headers(r.headers);headers.delete('content-length');headers.delete('content-encoding');headers.set('Content-Type','application/json; charset=utf-8');return new Response(JSON.stringify({...d,productos}),{status:r.status,statusText:r.statusText,headers})}catch(e){console.warn('Vista de inventario',e);return r}};
+ const dom=document.readyState==='loading'?new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true})):Promise.resolve();
+ dom.then(async()=>{await ready;if(!disabled.size)return;const css=document.createElement('style');css.textContent='.bs-inventory-hidden{display:none!important}';document.head.append(css);
+ const cards='article,.producto-card,.product-card,.producto,.acri-card,.gc-card';
+ const attrs=['codigoOdoo','codigo','code','inventoryCode','bsGlobalCode','barcode','barras'];
+ const explicit=e=>{const a=attrs.map(k=>e.dataset?.[k]).filter(Boolean);for(const k of ['ref','referencia']){const v=e.dataset?.[k];if(v&&!/^\d{1,4}$/.test(v))a.push(v)}return a};
+ const mark=e=>{if(e.classList.contains('bs-inventory-hidden'))return;e.classList.add('bs-inventory-hidden');e.inert=true;e.setAttribute('aria-hidden','true')};
+ function hide(){for(const e of document.querySelectorAll('button[data-codigo],button[data-code],button[data-inventory-code],button[data-bs-global-code]'))if(explicit(e).some(isHidden))mark(e);
+ for(const card of document.querySelectorAll(cards)){if(card.closest('.bs-inventory-hidden')||card.querySelector('article'))continue;const codes=explicit(card);
+ if(!codes.length){for(const node of card.querySelectorAll('.ref,.producto-ref,.codigo,.product-ref,.referencia')){const t=node.textContent.trim().replace(/^REF(?:ERENCIA)?\.?\s*[:#-]?\s*/i,'');if(/^[A-Za-z0-9][A-Za-z0-9_.\/-]{4,}$/i.test(t)&&!/^\d{1,4}$/.test(t))codes.push(t)}}
+ if(codes.length&&codes.every(isHidden)){mark(card);continue}const title=card.querySelector('h2,h3,h4,.producto-nombre,.product-name,.bs-name')?.textContent?.trim();if(title&&hiddenRows.some(([,p])=>normal(p.nombre)===normal(title))&&allMatching(p=>normal(p.nombre)===normal(title)))mark(card)}
+ for(const s of document.querySelectorAll('select')){const options=[...s.options];let count=0;for(const o of options){const code=o.dataset.codigo||o.dataset.code||o.dataset.bsGlobalCode||(/^[A-Za-z0-9_.-]{5,}$/.test(o.value)?o.value:'');if(code&&isHidden(code)){o.hidden=true;o.disabled=true;o.dataset.bsDisabled='1';count++}}if(!count)continue;const remaining=options.filter(o=>!o.dataset.bsDisabled&&!o.disabled&&o.value);if(!remaining.length&&options.every(o=>o.dataset.bsDisabled||!o.value)){const card=s.closest(cards);if(card)mark(card)}else if(s.selectedOptions[0]?.dataset.bsDisabled&&remaining.length){s.value=remaining[0].value;s.dispatchEvent(new Event('change',{bubbles:true}))}}
+ }
+ let pending=false;hide();new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;hide()})}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-codigo','data-codigo-odoo','data-code','data-bs-global-code']});
+ }).catch(e=>console.warn('Visibilidad fichas',e));
+})();

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<head><script src="catalogo-sections.js?v=2"></script>
+<head><script src="catalogo-sections.js?v=visibilidad-3"></script>
 
   <meta charset="UTF-8">
 
@@ -1183,14 +1183,14 @@ document.getElementById("zoomMasglo").onclick=zoom;document.querySelector(".cart
 const params=new URLSearchParams(location.search),notice=document.getElementById("masLineNotice"),carta=document.getElementById("masCarta"),botones=[...document.querySelectorAll(".mas-line")];
 function bloqueada(l){return !!window.BellaSections?.isBlocked?.(configs[l].pagina)}
 function actualizarBloqueos(){for(const b of botones){const disabled=bloqueada(b.dataset.linea);b.disabled=disabled;b.classList.toggle("en-mantenimiento",disabled);b.setAttribute("aria-disabled",String(disabled));}if(linea&&bloqueada(linea)){selected.clear();linea=null;carta.hidden=true;botones.forEach(b=>b.setAttribute("aria-pressed","false"));notice.textContent="Esta presentación está en mantenimiento. Selecciona otra opción.";}}
-function cargarTonos(q=""){if(!linea||!inventarioMasglo)return;const map=new Map();for(const [codigo,p] of Object.entries(inventarioMasglo)){const m=norm(p.nombre).match(config().patron);if(!m||/OJO DE GATO/.test(m[1]))continue;const item={...p,codigo,ref:m[1]},old=map.get(item.ref);if(!old||(ok(item)&&!ok(old))||(ok(item)===ok(old)&&stock(item)>stock(old)))map.set(item.ref,item)}const refs=[...new Set([...Object.keys(muestrasMasglo),...Object.keys(muestrasNuevaCarta),...map.keys()])];productos=refs.map(ref=>map.get(ref)||{ref,codigo:"",sinCodigo:true,disponible:0}).sort((a,b)=>Number(ok(b))-Number(ok(a))||Number(!!(muestrasMasglo[b.ref]||muestrasNuevaCarta[b.ref]))-Number(!!(muestrasMasglo[a.ref]||muestrasNuevaCarta[a.ref]))||a.ref.localeCompare(b.ref,"es"));estado.textContent=productos.filter(ok).length+" tonos disponibles · "+(linea==="azul"?"Tapa azul":"Tapa negra");if(q){const p=productos.find(p=>norm(p.codigo)===q||p.ref===q);if(p&&ok(p)&&limite(p)>0)selected.set(p.codigo,{p,cantidad:1});}dibujar();resumen();}
+function cargarTonos(q=""){if(!linea||!inventarioMasglo)return;const map=new Map();for(const [codigo,p] of Object.entries(inventarioMasglo)){const m=norm(p.nombre).match(config().patron);if(!m||/OJO DE GATO/.test(m[1]))continue;const item={...p,codigo,ref:m[1]},old=map.get(item.ref);if(!old||(ok(item)&&!ok(old))||(ok(item)===ok(old)&&stock(item)>stock(old)))map.set(item.ref,item)}const refs=[...new Set([...Object.keys(muestrasMasglo),...Object.keys(muestrasNuevaCarta),...map.keys()])];productos=refs.filter(ref=>!window.BellaProductVisibility?.allMatching(p=>{const m=norm(p.nombre).match(config().patron);return !!m&&m[1]===ref&&!/OJO DE GATO/.test(m[1])})).map(ref=>map.get(ref)||{ref,codigo:"",sinCodigo:true,disponible:0}).sort((a,b)=>Number(ok(b))-Number(ok(a))||Number(!!(muestrasMasglo[b.ref]||muestrasNuevaCarta[b.ref]))-Number(!!(muestrasMasglo[a.ref]||muestrasNuevaCarta[a.ref]))||a.ref.localeCompare(b.ref,"es"));estado.textContent=productos.filter(ok).length+" tonos disponibles · "+(linea==="azul"?"Tapa azul":"Tapa negra");if(q){const p=productos.find(p=>norm(p.codigo)===q||p.ref===q);if(p&&ok(p)&&limite(p)>0)selected.set(p.codigo,{p,cantidad:1});}dibujar();resumen();}
 function elegir(l,q=""){if(!configs[l]||bloqueada(l))return;if(linea!==l){if(selected.size&&!confirm("Al cambiar de presentación se limpiará la selección actual. ¿Continuar?"))return;selected.clear();linea=l;document.getElementById("masAgotados").open=false;document.getElementById("masOtros").open=false;aviso.textContent="";}for(const b of botones)b.setAttribute("aria-pressed",String(b.dataset.linea===l));document.getElementById("masNombre").textContent=config().nombre;document.getElementById("masPrecioBase").textContent=dinero(config().base);notice.textContent="Presentación seleccionada: "+(l==="azul"?"TAPA AZUL · TRADICIONAL":"TAPA NEGRA · GEL EVOLUTION");carta.hidden=false;estado.textContent="Consultando inventario…";cargarTonos(q);}
 for(const b of botones)b.onclick=()=>elegir(b.dataset.linea);
 document.addEventListener("bellashop:sections-ready",actualizarBloqueos);window.BellaSections?.ready?.then(actualizarBloqueos);actualizarBloqueos();
 fetch("inventario.json?actualizacion="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(j=>{if(!j.productos)throw Error();inventarioMasglo=j.productos;if(linea)cargarTonos(norm(params.get("q")));else if(configs[params.get("linea")])elegir(params.get("linea"),norm(params.get("q")));else if(params.get("q")){const q=norm(params.get("q"));const p=Object.entries(inventarioMasglo).find(([codigo])=>norm(codigo)===q);if(p){const l=Object.keys(configs).find(l=>configs[l].patron.test(norm(p[1].nombre)));if(l)elegir(l,q);}}}).catch(()=>{estado.textContent="No fue posible consultar el inventario. Recarga la página.";notice.textContent="No fue posible consultar el inventario. Recarga la página.";});
 })();
 </script>
-<script defer src="catalogo-common.js"></script>
+<script defer src="catalogo-common.js?v=visibilidad-3"></script>
 <script defer src="catalogo-public.js?v=sections-2"></script>
 </body>
 
