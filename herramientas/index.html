@@ -1620,7 +1620,7 @@ function agregar(cfg,p,q){
  if(!p){notificar('Código no encontrado');return}
  const referencia=String(p.referencia_interna||referenciaInventario(cfg));
  // Cada color ocupa una línea distinta del carrito, pero descuenta del mismo stock DEJA164.
- const nombreCarrito=cfg.nombre+(cfg.colorElegido&&!cfg.color?' · '+cfg.colorElegido:'');
+ const nombreCarrito=(cfg.bsDisplayName||cfg.nombre)+(cfg.colorElegido&&!cfg.color?' · '+cfg.colorElegido:'');
  const clave='Herramienta - '+normal(cfg.codigo)+(cfg.colorElegido?' - '+normal(cfg.colorElegido):'');
  const limite=stockDe(p)-cantidadEnCarrito(cfg);
  if(limite<=0){notificar('Temporalmente no disponible');return}
@@ -1652,7 +1652,7 @@ function crearProducto(cfg){
  let img=null;
  if(cfg.imagen){
    img=document.createElement('img');
-   img.alt=cfg.nombre;
+   img.alt=cfg.bsDisplayName||cfg.nombre;
    img.loading='lazy';
    // El nombre de archivo cambia con el color; la referencia real no cambia.
    function cambiarImagen(archivoImagen){
@@ -1675,7 +1675,7 @@ function crearProducto(cfg){
  }else foto.append(elemento('span','sin-foto','Imagen pendiente'));
  articulo.append(foto);
  const datos=elemento('div','datos');
- datos.append(elemento('span','tipo',cfg.tipo||'Herramientas'),elemento('h2','',cfg.nombre),elemento('div','ref','REF. '+(cfg.proveedores?cfg.proveedores.map(x=>x.codigo).join(' / '):referenciaInventario(cfg))+(cfg.color?' · '+cfg.color:'')));
+ datos.append(elemento('span','tipo',cfg.tipo||'Herramientas'),elemento('h2','',cfg.bsDisplayName||cfg.nombre),elemento('div','ref','REF. '+(cfg.proveedores?cfg.proveedores.map(x=>x.codigo).join(' / '):referenciaInventario(cfg))+(cfg.color?' · '+cfg.color:'')));
  if(variantes.length){
    const selectorColores=elemento('div','variantes');
    const tituloColores=elemento('span','variantes-label','Selecciona el color:');
@@ -1781,7 +1781,7 @@ function mostrar(){
  }
  const q=normal(busqueda);
  const disponibles=herramientasDisponibles();
- const visibles=disponibles.filter(cfg=>coincideGrupo(cfg)&&(filtro==='Todas'||(cfg.tipo||'Herramientas')===filtro)&&(!q||[cfg.nombre,cfg.codigo,cfg.referencia,cfg.codigo_barras,cfg.tipo,cfg.color,...(cfg.proveedores||[]).flatMap(x=>[x.codigo,x.codigo_barras])].some(v=>normal(v).includes(q))));
+ const visibles=disponibles.filter(cfg=>coincideGrupo(cfg)&&(filtro==='Todas'||(cfg.tipo||'Herramientas')===filtro)&&(!q||[cfg.bsDisplayName,cfg.nombre,cfg.codigo,cfg.referencia,cfg.codigo_barras,cfg.tipo,cfg.color,...(cfg.proveedores||[]).flatMap(x=>[x.codigo,x.codigo_barras])].some(v=>normal(v).includes(q))));
  // Artículos con existencias y fotos primero; códigos sin correspondencia siguen accesibles.
  visibles.sort((a,b)=>{
    const pa=encontrar(a),pb=encontrar(b);
@@ -1859,7 +1859,7 @@ async function iniciar(){
  }
 }
 function separarHerramientas(items){
- return items.flatMap(x=>!x.variantes?.length?[x]:x.variantes.map(v=>({...x,variantes:[],color:v.color,colorElegido:v.color,nombre:x.nombre+' · '+v.color,imagen:v.imagen||x.imagen,referencia:x.referencia||x.codigo})));
+ return items.flatMap(x=>!x.variantes?.length?[x]:x.variantes.map(v=>({...x,variantes:[],color:v.color,colorElegido:v.color,nombre:x.nombre+' · '+v.color,bsDisplayName:v.bsDisplayName|| (x.bsDisplayName?x.bsDisplayName+' · '+v.color:undefined),imagen:v.imagen||x.imagen,referencia:x.referencia||x.codigo})));
 }
 const herramientasOriginales=separarHerramientas(HERRAMIENTAS);
 const iniciarHerramientasPromesa=(async()=>{for(let i=0;!window.BellaCatalog&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,50));const B=window.BellaCatalog;try{if(!B)throw Error('Catálogo común no disponible');await window.BellaProductVisibility?.ready;await B.visibilityLoad();HERRAMIENTAS.splice(0,HERRAMIENTAS.length,...separarHerramientas(B.filterNative('herramientas/index.html',HERRAMIENTAS)))}catch(e){console.warn('Visibilidad',e)}return iniciar()})();
@@ -1888,7 +1888,7 @@ window.BellaCatalogIntegrate=async function(rows,B){
  crearFiltros();mostrar();return left;
 };
 </script>
-<script defer src="../catalogo-common.js?v=editar-nombre-1"></script>
-<script defer src="../catalogo-public.js?v=editar-nombre-1"></script>
+<script defer src="../catalogo-common.js?v=gestion-productos-2"></script>
+<script defer src="../catalogo-public.js?v=gestion-productos-2"></script>
 </body>
 </html>
