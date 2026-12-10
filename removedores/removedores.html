@@ -218,6 +218,6 @@ document.querySelectorAll("#filtro-tipo .chip").forEach(b=>b.onclick=()=>{docume
 document.getElementById("buscar").addEventListener("input",filtrar);
 function filtrar(){const q=document.getElementById("buscar").value.trim().toLowerCase();const a=productos.filter(x=>(zona==="todo"||(x.zonas||[x.zona]).includes(zona))&&(uso==="todo"||(x.usos||[]).includes(uso))&&(tipo==="todo"||x.tipo===tipo)&&(!q||(x.nombre+" "+(x.marca||"")+" "+(x.codigo||"")+" "+(x.variantes||[]).map(v=>v.codigo).join(" ")).toLowerCase().includes(q)));document.getElementById("contador").textContent=a.length+" "+(a.length===1?"producto encontrado":"productos encontrados");document.getElementById("productos").innerHTML=a.length?a.map(tarjeta).join(""):'<div class="vacio"><b>No encontramos productos con esos filtros 💗</b>Prueba otra opción o vuelve a TODO.</div>';activarVariantes()}
 fetch("../inventario.json?actualizacion="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(async d=>{inventario=d.productos||{};const B=window.BellaCatalog;if(B)await B.whenVisibility(()=>{productos.splice(0,productos.length,...B.filterRemovedores(productos))});filtrar()}).catch(()=>filtrar());
-</script><script defer src="../catalogo-common.js?v=visibilidad-4"></script>
-<script defer src="../catalogo-public.js?v=sections-2"></script>
+</script><script defer src="../catalogo-common.js?v=filtros-edicion-3"></script>
+<script defer src="../catalogo-public.js?v=filtros-edicion-3"></script>
 </body></html>
