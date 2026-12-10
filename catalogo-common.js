@@ -23,14 +23,14 @@ async function rows(category,token){let all=[];for(let off=0;;off+=500){let q=ne
 function el(t,cls,txt){const e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
 function originalURL(path){try{const u=new URL(path,root);return u.origin===root.origin&&u.pathname.startsWith(root.pathname)?decodeURIComponent(u.pathname):''}catch{return ''}}
-const filterLabels={ml:'Presentación',cat:'Categoría',tipo:'Tipo',forma:'Forma',color:'Color',filtro:'Tipo de producto',conexion:'Conexión',watts:'Potencia',rpm:'RPM','tipo-lampara':'Tipo de lámpara',herramienta:'Tipo de herramienta'};
+const filterLabels={ml:'Presentación',cat:'Tipo de categoría',tipo:'Tipo de producto',zona:'Zona de uso',uso:'Uso del esmalte',forma:'Forma',color:'Color',filtro:'Tipo de producto',conexion:'Conexión',watts:'Potencia',rpm:'RPM','tipo-lampara':'Tipo de lámpara',herramienta:'Tipo de herramienta'};
 const allFilter=v=>/^(todos?|todas?|all|menor|mayor)$/i.test(String(v));
 const filterCache=new Map();
 function scanFilters(doc,source='',page=''){
  const groups=new Map();function add(k,v,t){if(!filterLabels[k]||!v||allFilter(v)||k==='forma'&&v==='color')return;if(!groups.has(k))groups.set(k,new Map());groups.get(k).set(String(v),String(t).trim()||String(v))}
- for(const b of doc.querySelectorAll('button')){for(const k of ['ml','cat','tipo','forma','color','filtro'])if(b.dataset[k])add(k,b.dataset[k],b.textContent);const m=b.getAttribute('onclick')?.match(/filtrarProductos\(['"]([^'"]+)['"]/);if(m)add('cat',m[1],b.textContent)}
+ for(const b of doc.querySelectorAll('button')){for(const k of ['ml','cat','tipo','forma','color','filtro','zona','uso'])if(b.dataset[k])add(k,b.dataset[k],b.textContent);const m=b.getAttribute('onclick')?.match(/filtrarProductos\(['"]([^'"]+)['"]/);if(m)add('cat',m[1],b.textContent)}
  for(const s of doc.querySelectorAll('select[id]'))if(['conexion','watts','rpm','tipo-lampara'].includes(s.id))for(const o of s.options)add(s.id,o.value,o.textContent);
- if(page==='herramientas/index.html'){const i=source.indexOf('const HERRAMIENTAS = ['),e=source.indexOf('\n];',i);if(i>=0&&e>i){try{for(const x of JSON.parse(source.slice(i+'const HERRAMIENTAS = '.length,e+2)))if(x.tipo)add('herramienta',x.tipo,x.tipo)}catch{}}}
+ if(page==='herramientas/index.html'){try{const m=source.match(/const ORDEN_FILTROS\s*=\s*(\[[^\]]+\])/);for(const tipo of JSON.parse(m?.[1]||'[]'))add('herramienta',tipo,tipo)}catch{}const i=source.indexOf('const HERRAMIENTAS = ['),e=source.indexOf('\n];',i);if(i>=0&&e>i){try{for(const x of JSON.parse(source.slice(i+'const HERRAMIENTAS = '.length,e+2)))if(x.tipo)add('herramienta',x.tipo,x.tipo)}catch{}}}
  return [...groups].map(([key,m])=>({key,label:filterLabels[key],options:[...m].map(([value,label])=>({value,label})),required:['ml','cat','tipo','filtro','herramienta','forma'].includes(key)}))
 }
 async function categoryFilters(page){if(!categories.includes(page))return [];if(!filterCache.has(page))filterCache.set(page,fetch(new URL(categoryPages[page]||page,root),{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('No se pudieron consultar los filtros');return r.text()}).then(s=>scanFilters(new DOMParser().parseFromString(s,'text/html'),s,page)).catch(e=>{filterCache.delete(page);throw e}));return filterCache.get(page)}
@@ -120,11 +120,33 @@ const nativeVariant=v=>String(v.id||v.color||v.nombre||'');
 const nativeKey=(page,x,v)=>visibilityKey('native',page,...nativeIdentity(x),v?nativeVariant(v):'');
 const rowKey=r=>visibilityKey('media',r.id);
 const visibilityOff=k=>visibilityStates.get(k)?.disabled===true;
+function metadataFilters(row){try{const f=JSON.parse(row?.variant||'');return f&&typeof f==='object'&&!Array.isArray(f)?f.filters||{}:{}}catch{return {}}}
+function originalFilters(page,x){
+ const f={};const put=(k,v)=>{if(v!==undefined&&v!==null&&v!==''&&(!Array.isArray(v)||v.length))f[k]=v};
+ if(page==='herramientas/index.html')put('herramienta',x.tipo);
+ else if(page==='electricos/electricos.html'){put('cat',x.categoria);put('conexion',x.conexion);put('watts',x.watts??'sin-dato');put('rpm',x.rpm??'sin-dato');put('tipo-lampara',x.tiposLampara||x.tipoLampara)}
+ else if(page==='pinceles/index.html')put('filtro',x.categorias||x.categoria);
+ else if(page==='tips y press on/index.html'){put('tipo',x.tipo);put('forma',x.forma);put('color',x.colores)}
+ else if(page==='removedores/removedores.html'){put('tipo',x.tipo);put('zona',x.zonas||x.zona);put('uso',x.usos)}
+ else {put('ml',x.ml);put('cat',x.categoria);put('tipo',x.tipo);put('forma',x.forma);put('filtro',x.filtro)}
+ return f
+}
+function nativeEdit(page,key,x){
+ const edit=visibilityStates.get(visibilityKey('catalog-meta',key));if(!edit)return x;
+ const f=metadataFilters(edit),copy={...x,bsDisplayName:edit.title||x.bsDisplayName,bsFilters:{...(x.bsFilters||{}),...f}};
+ const set=(k,prop,convert=v=>v)=>{if(Object.hasOwn(f,k))copy[prop]=convert(f[k])};
+ if(page==='herramientas/index.html')set('herramienta','tipo');
+ if(page==='electricos/electricos.html'){set('cat','categoria');set('conexion','conexion');set('tipo-lampara','tipoLampara');if(Object.hasOwn(f,'tipo-lampara'))copy.tiposLampara=[f['tipo-lampara']];set('watts','watts',v=>v==='sin-dato'?null:Number(v));set('rpm','rpm',v=>v==='sin-dato'?null:Number(v))}
+ if(page==='pinceles/index.html'){set('filtro','categoria');if(Object.hasOwn(f,'filtro')){copy.categorias=[f.filtro];copy.tipo=f.filtro.replace(/-/g,' ')}}
+ if(page==='tips y press on/index.html'){set('tipo','tipo');set('forma','forma');if(f.tipo==='pega-press')copy.forma=''}
+ if(page==='removedores/removedores.html'){set('tipo','tipo');if(Object.hasOwn(f,'zona')){copy.zona=f.zona;copy.zonas=[f.zona]}if(Object.hasOwn(f,'uso'))copy.usos=[f.uso]}
+ return copy
+}
 function nativeEntries(page,items){
- const out=[];for(const x of items){const variants=x.variantes||x.colores||[],title=x.nombre||x.ref||nativeCode(x),base={category:page,code:nativeCode(x),title,variant:x.color||'',image:x.imagen||x.imagenes?.[0]||variants[0]?.imagen||'',type:x.tipo||x.categoria||''};const parent=nativeKey(page,x);out.push({...base,item_key:parent,parent:'',group:variants.length>0});for(const v of variants)out.push({...base,item_key:nativeKey(page,x,v),parent,code:v.codigo||base.code,variant:v.color||v.nombre||v.id,image:v.imagen||base.image,group:false});}return out;
+ const out=[];for(const x of items){const variants=x.variantes||x.colores||[],title=x.nombre||x.ref||nativeCode(x),base={category:page,code:nativeCode(x),title,variant:x.color||'',image:x.imagen||x.imagenes?.[0]||variants[0]?.imagen||'',type:x.tipo||x.categoria||'',filter_values:x.bsOriginalFilters||originalFilters(page,x)};const parent=nativeKey(page,x);out.push({...base,item_key:parent,parent:'',group:variants.length>0});for(const v of variants)out.push({...base,item_key:nativeKey(page,x,v),parent,code:v.codigo||base.code,variant:v.color||v.nombre||v.id,image:v.imagen||base.image,filter_values:{...base.filter_values,...originalFilters(page,v)},group:false});}return out;
 }
 function filterNative(page,items){
- const renamed=(key,x)=>{const title=visibilityStates.get(visibilityKey('catalog-meta',key))?.title;return title?{...x,bsDisplayName:title}:x};
+ const renamed=(key,x)=>nativeEdit(page,key,x);
  return items.flatMap(x=>{if(visibilityOff(nativeKey(page,x))||window.BellaProductVisibility?.isHidden(nativeCode(x)))return [];const base=renamed(nativeKey(page,x),x),key=Array.isArray(x.variantes)&&x.variantes.length?'variantes':Array.isArray(x.colores)&&x.colores.length?'colores':'';if(!key)return [base];const variants=x[key].filter(v=>!visibilityOff(nativeKey(page,x,v))).map(v=>renamed(nativeKey(page,x,v),v));if(!variants.length)return [];const copy={...base,[key]:variants};if(x.imagen&&variants.length!==x[key].length)copy.imagen=variants[0].imagen||x.imagen;return [copy];});
 }
 
@@ -140,10 +162,10 @@ function nativeConfig(page,x){
  return x;
 }
 function nativeDisabled(page,x){const cfg=nativeConfig(page,x);return visibilityOff(nativeKey(page,cfg))||!!window.BellaProductVisibility?.isHidden(nativeCode(cfg))}
-function filterGrouped(page,items){return items.flatMap(x=>{const cfg=nativeConfig(page,x);if(visibilityOff(nativeKey(page,cfg)))return [];const opciones=x.opciones.filter((o,i)=>!visibilityOff(nativeKey(page,cfg,cfg.variantes[i]))&&!window.BellaProductVisibility?.isHidden(o.codigo));return opciones.length?[{...x,opciones}]:[]})}
-function filterTips(items){const page='tips y press on/index.html';return items.flatMap(x=>{const cfg=nativeConfig(page,x);if(visibilityOff(nativeKey(page,cfg))||window.BellaProductVisibility?.isHidden(nativeCode(cfg)))return [];if(!cfg.variantes.length)return [x];const imagenes=x.imagenes.filter((v,i)=>!visibilityOff(nativeKey(page,cfg,cfg.variantes[i])));if(!imagenes.length)return [];return [{...x,imagenes,colores:imagenes.map(v=>String(v.color).toLowerCase())}]})}
-function filterLegacy(page,items,match){const V=window.BellaProductVisibility;return items.filter(x=>!nativeDisabled(page,x)&&!(match&&V?.allMatching((p,k)=>match(x,p,k))))}
-function filterRemovedores(items){const page='removedores/removedores.html';return items.flatMap(x=>{const cfg=nativeConfig(page,x);if(nativeDisabled(page,x))return [];if(!x.variantes?.length)return [x];const variantes=x.variantes.filter((v,i)=>!visibilityOff(nativeKey(page,cfg,cfg.variantes[i]))&&!window.BellaProductVisibility?.isHidden(v.codigo));return variantes.length?[{...x,variantes}]:[]})}
+function filterGrouped(page,items){return items.flatMap(x=>{const cfg=nativeConfig(page,x);if(visibilityOff(nativeKey(page,cfg)))return [];const opciones=x.opciones.flatMap((o,i)=>!visibilityOff(nativeKey(page,cfg,cfg.variantes[i]))&&!window.BellaProductVisibility?.isHidden(o.codigo)?[nativeEdit(page,nativeKey(page,cfg,cfg.variantes[i]),o)]:[]);return opciones.length?[{...nativeEdit(page,nativeKey(page,cfg),x),opciones}]:[]})}
+function filterTips(items){const page='tips y press on/index.html';return items.flatMap(x=>{const cfg=nativeConfig(page,x);if(visibilityOff(nativeKey(page,cfg))||window.BellaProductVisibility?.isHidden(nativeCode(cfg)))return [];const base=nativeEdit(page,nativeKey(page,cfg),x);if(!cfg.variantes.length)return [base];const imagenes=x.imagenes.filter((v,i)=>!visibilityOff(nativeKey(page,cfg,cfg.variantes[i])));if(!imagenes.length)return [];return [{...base,imagenes,colores:imagenes.map(v=>String(v.color).toLowerCase())}]})}
+function filterLegacy(page,items,match){const V=window.BellaProductVisibility;return items.filter(x=>!nativeDisabled(page,x)&&!(match&&V?.allMatching((p,k)=>match(x,p,k)))).map(x=>nativeEdit(page,nativeKey(page,nativeConfig(page,x)),x))}
+function filterRemovedores(items){const page='removedores/removedores.html';return items.flatMap(x=>{const cfg=nativeConfig(page,x);if(nativeDisabled(page,x))return [];const base=nativeEdit(page,nativeKey(page,cfg),x);if(!x.variantes?.length)return [base];const variantes=x.variantes.flatMap((v,i)=>!visibilityOff(nativeKey(page,cfg,cfg.variantes[i]))&&!window.BellaProductVisibility?.isHidden(v.codigo)?[nativeEdit(page,nativeKey(page,cfg,cfg.variantes[i]),v)]:[]);return variantes.length?[{...base,variantes}]:[]})}
 function whenVisibility(fn){return Promise.resolve(window.BellaProductVisibility?.ready).then(()=>visibilityLoad()).catch(e=>console.warn('Visibilidad de productos',e)).then(fn)}
 function readNativeSource(source,name){
  const m=new RegExp('(?:const|let|var)\\s+'+name+'\\s*=\\s*\\[').exec(source);if(!m)throw Error('No se encontró el listado original');
@@ -160,13 +182,13 @@ function staticEntry(card,page,base){
  const code=String(card.dataset.codigoOdoo||card.dataset.codigo||card.dataset.ref||'').trim(),ref=String(card.dataset.ref||'').trim();if(!code)return null;
  const raw=im.getAttribute('src');if(!raw)return null;let image;try{image=new URL(raw,base).href;if(!originalURL(image))return null}catch{return null}
  const title=(card.querySelector('.producto-ref,h3,h2,h4')?.textContent||im.alt||ref||code).trim();
- return {item_key:visibilityKey('static',page,code,ref,originalURL(image)),category:page,code,title,variant:ref&&ref!==code?ref:'',image,type:'Ficha original',parent:'',group:false};
+ return {item_key:visibilityKey('static',page,code,ref,originalURL(image)),category:page,code,title,variant:ref&&ref!==code?ref:'',image,type:'Ficha original',parent:'',group:false,filter_values:Object.fromEntries(['ml','cat','tipo','forma','color','filtro','zona','uso'].flatMap(k=>card.dataset[k]?[[k,card.dataset[k]]]:[]))};
 }
 async function nativeCatalog(page){
  if(!categories.includes(page))return [];
  const sourcePage=categoryPages[page]||page,r=await fetch(new URL(sourcePage,root),{cache:'no-cache',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('No se pudo consultar '+page);
  const source=await r.text(),base=new URL(sourcePage,root);
- if(nativePages[page])return nativeEntries(page,readNativeSource(source,nativePages[page]).map(x=>nativeConfig(page,x))).map(x=>({...x,image:x.image?new URL(x.image,base).href:''}));
+ if(nativePages[page])return nativeEntries(page,readNativeSource(source,nativePages[page]).map(x=>({...nativeConfig(page,x),bsOriginalFilters:originalFilters(page,x)}))).map(x=>({...x,image:x.image?new URL(x.image,base).href:''}));
  const doc=new DOMParser().parseFromString(source,'text/html'),docBase=new URL(doc.querySelector('base')?.getAttribute('href')||'.',base);
  return [...new Map([...doc.querySelectorAll(staticSelector)].map(card=>staticEntry(card,page,docBase)).filter(Boolean).map(x=>[x.item_key,x])).values()];
 }
@@ -202,10 +224,10 @@ function inventoryEntryCategory(p){
 }
 function inventoryVisibilityEntries(inv,known=[]){const assigned=new Map();for(const x of known){if(x.group||!x.code)continue;const k=norm(x.code);if(!assigned.has(k))assigned.set(k,new Set());assigned.get(k).add(x.category)}return Object.entries(inv).map(([code,p])=>{const matches=new Set();for(const v of [code,p.codigo,p.codigo_barras,p.codigo_original_odoo,p.referencia_interna])for(const c of assigned.get(norm(v))||[])matches.add(c);const category=matches.size===1?[...matches][0]:inventoryEntryCategory(p);return {item_key:inventoryKey(code),category,code,title:String(p.nombre||code),variant:'',image:'',group:false,parent:'',global:true,type:'Referencia completa · todos los colores',aliases:[p.codigo,p.codigo_original_odoo,p.codigo_barras,p.referencia_interna].filter(Boolean),stock:p.disponible,price:p.precio_venta}})}
 
-function mediaEntry(r){return {item_key:rowKey(r),category:r.category,code:r.code,title:r.filter_values?.multi_name||r.title,variant:r.filter_values?.multi_tone||r.variant||r.reference||'',image:media(r.image_path),group:false,parent:'',type:r.published?'Publicado':'Imagen no publicada'};}
+function mediaEntry(r){return {item_key:rowKey(r),category:r.category,code:r.code,title:r.filter_values?.multi_name||r.title,variant:r.filter_values?.multi_tone||r.variant||r.reference||'',image:media(r.image_path),group:false,parent:'',filter_values:r.filter_values||{},type:r.published?'Publicado':'Imagen no publicada'};}
 async function visibilitySave(item,disabled,token){const {item_key,category,code,title,variant}=item;const a=await request(visibilityTable+'?on_conflict=item_key',{token,method:'POST',body:{item_key,category,code,title,variant,disabled,updated_at:new Date().toISOString()},headers:{Prefer:'resolution=merge-duplicates,return=representation'}});if(!Array.isArray(a)||a.length!==1||a[0].item_key!==item_key||a[0].disabled!==disabled)throw Error('No se confirmó el estado');visibilityStates.set(item_key,a[0]);return a[0];}
 
 installStaticVisibility();
 function displayName(row){const title=String(row.title||''),detail=String(row.filter_values?.multi_tone||row.variant||'').trim();return detail&&!norm(title).endsWith(norm(detail))?title+' · '+detail:title}
-window.BellaCatalog={displayName,inventoryKey,inventoryVisibilityEntries,visibilityLoad,visibilitySave,visibilityOff,nativeKey,nativeEntries,nativeCatalog,nativePages,filterNative,filterGrouped,filterTips,filterRemovedores,filterLegacy,whenVisibility,nativeDisabled,nativeConfig,mediaEntry,mediaVisibilityEntries,mediaGroupKey,rowKey,categoryPages,root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter,categoryImages,matchImages};
+window.BellaCatalog={metadataFilters,originalFilters,displayName,inventoryKey,inventoryVisibilityEntries,visibilityLoad,visibilitySave,visibilityOff,nativeKey,nativeEntries,nativeCatalog,nativePages,filterNative,filterGrouped,filterTips,filterRemovedores,filterLegacy,whenVisibility,nativeDisabled,nativeConfig,mediaEntry,mediaVisibilityEntries,mediaGroupKey,rowKey,categoryPages,root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter,categoryImages,matchImages};
 })();
