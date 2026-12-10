@@ -132,8 +132,8 @@ function originalFilters(page,x){
  return f
 }
 function nativeEdit(page,key,x){
- const edit=visibilityStates.get(visibilityKey('catalog-meta',key));if(!edit)return x;
- const f=metadataFilters(edit),copy={...x,bsDisplayName:edit.title||x.bsDisplayName,bsFilters:{...(x.bsFilters||{}),...f}};
+ const global=visibilityStates.get(visibilityKey('catalog-meta',visibilityKey('inventory',nativeCode(x)))),direct=visibilityStates.get(visibilityKey('catalog-meta',key)),edit=direct||(global?.category===page?global:null);if(!edit)return x;
+ const f={...(global?.category===page?metadataFilters(global):{}),...(direct?.category===page?metadataFilters(direct):{})},copy={...x,bsDisplayName:edit.title||x.bsDisplayName,bsFilters:{...(x.bsFilters||{}),...f}};
  const set=(k,prop,convert=v=>v)=>{if(Object.hasOwn(f,k))copy[prop]=convert(f[k])};
  if(page==='herramientas/index.html')set('herramienta','tipo');
  if(page==='electricos/electricos.html'){set('cat','categoria');set('conexion','conexion');set('tipo-lampara','tipoLampara');if(Object.hasOwn(f,'tipo-lampara'))copy.tiposLampara=[f['tipo-lampara']];set('watts','watts',v=>v==='sin-dato'?null:Number(v));set('rpm','rpm',v=>v==='sin-dato'?null:Number(v))}
@@ -199,7 +199,7 @@ function installStaticVisibility(){
  if(!categories.includes(page)||nativePages[page])return;
  const style=document.createElement('style');style.textContent='.bs-product-visibility-off{display:none!important}';document.head.append(style);
  let ready=false,pending=false;
- function apply(){pending=false;for(const card of document.querySelectorAll(staticSelector)){if(card.dataset.bsMediaId||card.closest('.bs-media-section'))continue;let k=card.dataset.bsVisibilityKey;if(!k){const entry=staticEntry(card,page,document.baseURI);if(!entry)continue;k=card.dataset.bsVisibilityKey=entry.item_key}if(ready&&visibilityOff(k)){card.classList.add('bs-product-visibility-off');card.inert=true;card.setAttribute('aria-hidden','true')}}}
+ function apply(){pending=false;for(const card of document.querySelectorAll(staticSelector)){if(card.dataset.bsMediaId||card.closest('.bs-media-section'))continue;let k=card.dataset.bsVisibilityKey;if(!k){const entry=staticEntry(card,page,document.baseURI);if(!entry)continue;k=card.dataset.bsVisibilityKey=entry.item_key}if(ready){const edit=visibilityStates.get(visibilityKey('catalog-meta',k));if(edit?.category===page){const f=metadataFilters(edit);for(const key of ['ml','cat','tipo','forma','color','filtro','zona','uso'])if(Object.hasOwn(f,key)&&card.dataset[key]!==f[key])card.dataset[key]=f[key];}if(visibilityOff(k)){card.classList.add('bs-product-visibility-off');card.inert=true;card.setAttribute('aria-hidden','true')}}}}
  apply();visibilityLoad().then(()=>{ready=true;apply();const observer=new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(apply)}});observer.observe(document.body,{subtree:true,childList:true})}).catch(e=>console.warn('Visibilidad de fichas',e));
 }
 
