@@ -2520,6 +2520,7 @@
         tarjeta.querySelectorAll(
           ".cantidad-producto button, .btn-agregar-producto"
         ).forEach(boton => boton.disabled = false);
+        if (input) actualizarTotal(input.id);
 
       } else {
         tarjeta.classList.add("agotado");
