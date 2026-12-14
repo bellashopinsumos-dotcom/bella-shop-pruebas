@@ -2542,6 +2542,38 @@
       }
     }
 
+    function ordenarMacarrones() {
+      const grid = document.querySelector(".productos-grid");
+      if (!grid || !inventarioListo) return;
+      const cards = [...grid.children].filter(card => card.matches(".producto-card"));
+      const referencia = card => String(card.dataset.ref || card.dataset.codigoOdoo || "").trim();
+      const numero = card => {
+        const ref = referencia(card);
+        if (/^\d{1,3}$/.test(ref)) return Number(ref);
+        const match = ref.match(/(?:MUNA)?922[-\s]*([0-9]{1,3})$/i) || ref.match(/([0-9]+)$/);
+        return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+      };
+      const disponible = card => {
+        const stock = card.dataset.bsMediaId
+          ? Number(inventarioProductos[card.dataset.codigoOdoo]?.disponible || 0)
+          : stockDeTarjeta(card);
+        return Number.isFinite(stock) && stock > 0;
+      };
+      const ordered = cards.map(card => ({card, stock: disponible(card), num: numero(card), ref: referencia(card)}))
+        .sort((a, b) => Number(b.stock) - Number(a.stock) || a.num - b.num ||
+          a.ref.localeCompare(b.ref, "es", {numeric: true}))
+        .map(entry => entry.card);
+      if (ordered.some((card, index) => card !== cards[index])) {
+        ordered.forEach(card => grid.append(card));
+      }
+    }
+
+    function observarOrdenMacarrones() {
+      const grid = document.querySelector(".productos-grid");
+      if (!grid) return;
+      new MutationObserver(() => ordenarMacarrones()).observe(grid, {childList: true});
+    }
+
     async function cargarInventario() {
       try {
         const respuesta = await fetch(
@@ -2565,8 +2597,7 @@
         document.querySelectorAll(
           ".producto-card[data-codigo-odoo]"
         ).forEach(actualizarTarjetaInventario);
-        const grid = document.querySelector(".productos-grid");
-        if (grid) [...grid.querySelectorAll(".producto-card.agotado")].forEach(card => grid.append(card));
+        ordenarMacarrones();
 
       } catch (error) {
         console.error("Error al cargar inventario:", error);
@@ -2752,6 +2783,7 @@
     });
 
     actualizarLinkMiPedido();
+    observarOrdenMacarrones();
     cargarInventario();
   </script>
 
