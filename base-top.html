@@ -896,6 +896,18 @@
 @media(max-width:800px){.hero:before{width:230px;height:230px;right:-95px;top:-65px}.hero:after{right:18px;bottom:14px;font-size:8px}.opcion,.marca{border-radius:22px!important}}
 </style>
 
+<style>
+@media(max-width:800px){
+ .opciones{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .opcion{min-height:148px;padding:16px 5px}
+ .opcion .icono-categoria{width:46px;height:46px;margin-bottom:10px}
+ .icono-categoria svg{width:26px;height:26px}
+ .opcion h3{font-size:clamp(17px,4.6vw,22px)}
+ .opcion p,.seccion .titulo{display:none}
+ .opcion .ver{font-size:10px;letter-spacing:0}
+ .seccion{padding-block:22px}
+}
+</style>
 </head>
 
 
@@ -1030,8 +1042,7 @@
 
 
       <p>
-        Encuentra los productos esenciales para preparar, proteger y dar el acabado perfecto a tus uñas. 💕✨
-        Elige la categoría que necesitas para continuar.
+        Elige Base Coat o Base Rubber para preparar tus uñas, y Top Coat o Top Matte para un acabado brillante o mate.
       </p>
 
     </div>
@@ -1079,7 +1090,7 @@
             <path d="M12 11v6"/>
           </svg>
         </div>
-        <h3>Top Coat (Brillo)</h3>
+        <h3>Top Coat</h3>
         <p>Encuentra el brillo ideal para proteger y dar el acabado final a tus diseños.</p>
         <span class="ver">VER PRODUCTOS →</span>
       </a>
