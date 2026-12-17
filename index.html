@@ -2608,6 +2608,7 @@ const publicadosExtra=[{"ref":"DN4882","barras":"DN4882","nombre":"Drill Inalám
 let inventarioBusqueda=[], indiceBusqueda=[], estadoCarga="cargando", seleccion=-1, resultadosActuales=[], categoriasActuales=[], limiteResultados=40, mostrandoTodos=false;
 const moneda=new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0});
 let bsPublicados=[],bsSuppressed=new Set();
+const preciosSetsDrill=new Map([["9875228f-973a-44db-aa86-1a0e5cec427b",30000],["f8a3d80e-ce95-487c-88aa-ceeeae00ed21",30000]]);
 function crearIndice(){
  const mapa=new Map();
  for(const p of [...bsPublicados,...publicados,...publicadosExtra])for(const k of [p.ref,p.barras]){if(k&&!mapa.has(compact(k)))mapa.set(compact(k),p)}
@@ -2616,7 +2617,7 @@ function crearIndice(){
   const publicado=codes.map(k=>mapa.get(compact(k))).find(Boolean);
   const nombre=publicado?.nombre||p.nombre, url=publicado?.url||route(p);
   const ref=p.referencia_interna||p.codigo||p.codigo_original_odoo||p.codigo_barras||"";
-  return {nombre,codes,ref,stock:Number(p.disponible??p.a_la_mano),precio:Number(p.precio_venta),url,publicado,img:publicado?.img,text:[nombre,p.nombre,...codes,p.marca,p.categoria,p.etiquetas,publicado?.tipo].filter(Boolean).join(" ")};
+  return {nombre,codes,ref,stock:Number(p.disponible??p.a_la_mano),precio:preciosSetsDrill.get(publicado?.mediaId)??Number(p.precio_venta),url,publicado,img:publicado?.img,text:[nombre,p.nombre,...codes,p.marca,p.categoria,p.etiquetas,publicado?.tipo].filter(Boolean).join(" ")};
  });
  // Las referencias de proveedores que comparten una sola ficha no se muestran duplicadas.
  const grupos=new Map(),otros=[];
@@ -2734,7 +2735,7 @@ document.addEventListener("click",e=>{if(!document.querySelector(".buscador-cont
 document.querySelector(".lupa")?.addEventListener("click",()=>{if(buscador.value.trim()){ejecutarBusqueda(false);mostrarTodos(true)}else buscador.focus()});
 document.addEventListener("bellashop:sections-ready",()=>{if(buscador.value.trim())ejecutarBusqueda(panelBusqueda.classList.contains("activo"))});
 cargarInventario();
-document.addEventListener("DOMContentLoaded",async()=>{try{const B=window.BellaCatalog;if(!B)return;const data=await B.rows(null);try{const states=await B.visibilityLoad(),results=await Promise.allSettled(Object.keys(B.nativePages).map(p=>B.nativeCatalog(p))),known=results.flatMap(r=>r.status==='fulfilled'?r.value:[]),active=new Set(),seen=new Set();const k=x=>x.category+'|'+compact(x.code);for(const x of known){if(x.group)continue;seen.add(k(x));if(!B.visibilityOff(x.item_key)&&(!x.parent||!B.visibilityOff(x.parent)))active.add(k(x))}for(const r of data)active.add(r.category+'|'+compact(r.code));for(const [key,r] of states){if(!r.disabled||!key.startsWith('["media"'))continue;const codeKey=r.category+'|'+compact(r.code);if(!publicadosExtra.some(p=>p.url===r.category&&[p.ref,p.barras].some(v=>compact(v)===compact(r.code))))seen.add(codeKey)}bsSuppressed=new Set([...seen].filter(x=>!active.has(x)));await actualizarCatalogo()}catch(e){console.warn('Visibilidad buscador',e)}bsPublicados=data.filter(r=>B.categories.includes(r.category)).map(r=>({ref:r.code,barras:r.code,nombre:r.title,tipo:B.label(r.category),url:r.category,q:r.code,img:B.media(r.image_path),bsDynamic:!r.original_image}));crearIndice();if(buscador.value.trim())ejecutarBusqueda(panelBusqueda.classList.contains("activo"))}catch(e){console.warn("Catálogo dinámico",e)}});
+document.addEventListener("DOMContentLoaded",async()=>{try{const B=window.BellaCatalog;if(!B)return;const data=await B.rows(null);try{const states=await B.visibilityLoad(),results=await Promise.allSettled(Object.keys(B.nativePages).map(p=>B.nativeCatalog(p))),known=results.flatMap(r=>r.status==='fulfilled'?r.value:[]),active=new Set(),seen=new Set();const k=x=>x.category+'|'+compact(x.code);for(const x of known){if(x.group)continue;seen.add(k(x));if(!B.visibilityOff(x.item_key)&&(!x.parent||!B.visibilityOff(x.parent)))active.add(k(x))}for(const r of data)active.add(r.category+'|'+compact(r.code));for(const [key,r] of states){if(!r.disabled||!key.startsWith('["media"'))continue;const codeKey=r.category+'|'+compact(r.code);if(!publicadosExtra.some(p=>p.url===r.category&&[p.ref,p.barras].some(v=>compact(v)===compact(r.code))))seen.add(codeKey)}bsSuppressed=new Set([...seen].filter(x=>!active.has(x)));await actualizarCatalogo()}catch(e){console.warn('Visibilidad buscador',e)}bsPublicados=data.filter(r=>B.categories.includes(r.category)).map(r=>({mediaId:r.id,ref:r.code,barras:r.code,nombre:r.title,tipo:B.label(r.category),url:r.category,q:r.code,img:B.media(r.image_path),bsDynamic:!r.original_image}));crearIndice();if(buscador.value.trim())ejecutarBusqueda(panelBusqueda.classList.contains("activo"))}catch(e){console.warn("Catálogo dinámico",e)}});
 </script>
 
 
