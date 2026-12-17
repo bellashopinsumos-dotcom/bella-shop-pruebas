@@ -52,6 +52,13 @@ async function categoryImages(page){
  const code=card.dataset.codigoOdoo||card.dataset.codigo||'',ref=card.dataset.ref||card.querySelector('.producto-ref,h3,h2')?.textContent||'',title=[card.querySelector('.producto-tipo,.tipo,.brand')?.textContent,ref,img.alt].filter(Boolean).join(' ');
  add(code,ref,title,img.getAttribute('src'))
  }
+ // Queenigth genera sus tarjetas con JavaScript; el HTML por sí solo no las contiene.
+ if(page==='carta-colores-queenigth.html'){
+   for(const ref of readNativeSource(source,'referencias'))add('',ref,'Queenigth REF '+ref,'imagenes/queenigth-color-'+ref+'.png');
+ }
+ if(page==='vitral-queenigth.html'){
+   for(const item of readNativeSource(source,'productosPagina'))add(item.codigo,item.ref,item.nombreOdoo,'imagenes/queenigth-vitral-'+item.ref+'.png');
+ }
  // Explicit JSON arrays in tools and electrical pages; never execute downloaded scripts.
  for(const name of ['equipos','HERRAMIENTAS']){const re=new RegExp('const\\s+'+name+'\\s*=\\s*(\\[[\\s\\S]*?\\n\\]);');const m=source.match(re);if(!m)continue;try{for(const x of JSON.parse(m[1]))if(x.imagen&&!x.colores?.length&&!x.variantes?.length)add(x.codigo,x.referencia||x.nombre,x.nombre,x.imagen)}catch{}}
  const counts=new Map();for(const x of items)counts.set(x.path,(counts.get(x.path)||0)+1);
@@ -59,11 +66,25 @@ async function categoryImages(page){
  }).catch(e=>{lookupCache.delete(page);throw e}));
  return lookupCache.get(page)
 }
+// Extraer el tono, no el código largo de inventario ni el volumen.
+function queenTone(page,title){
+ const n=lookupNorm(title);
+ if(page==='vitral-queenigth.html')return n.match(/\bVITRAL\s*(?:REF\s*)?(\d{1,4})\b/)?.[1]||n.match(/\bREF\s*(\d{1,4})\b/)?.[1]||'';
+ if(page==='carta-colores-queenigth.html')return n.match(/\bREF\s*(\d{1,4})\b/)?.[1]||n.match(/\bQN\s*(\d{1,4})\b/)?.[1]||String(title||'').match(/#\s*(\d{1,4})\b/)?.[1]||'';
+ return '';
+}
 function matchImages(items,code,p){
  const ids=[code,p?.codigo,p?.codigo_barras,p?.referencia_interna,p?.codigo_original_odoo].filter(Boolean).map(lookupNorm);
  const name=lookupNorm(p?.nombre),vol=volume(p?.nombre);
  const exact=items.filter(x=>x.code&&ids.includes(lookupNorm(x.code)));
  if(exact.length)return exact;
+ // Solo relacionar referencias numéricas con la línea Queen correcta.
+ const queenName=/\b(QUEENIGTH|QUEENIGHT|QN)\b/.test(name)&&!/OJO DE GATO|CAT EYE|VITRAL|RUBBER|BASE/.test(name);
+ if(queenName){
+   const ref=queenTone('carta-colores-queenigth.html',p?.nombre);
+   const matches=ref?items.filter(x=>/\bqueenigth-color-\d+\.png$/i.test(x.path)&&Number(x.ref)===Number(ref)):[];
+   if(matches.length)return matches;
+ }
  return items.filter(x=>{
  const ref=lookupNorm(x.ref).replace(/^REF(?:ERENCIA)?\s+/,'');if(ref.length<4||/^\d+$/.test(ref))return false;
  const v=volume(x.title);if(vol&&v&&vol!==v)return false;
@@ -231,5 +252,5 @@ async function visibilitySave(item,disabled,token){const {item_key,category,code
 
 installStaticVisibility();
 function displayName(row){const title=String(row.title||''),detail=String(row.filter_values?.multi_tone||row.variant||'').trim();return detail&&!norm(title).endsWith(norm(detail))?title+' · '+detail:title}
-window.BellaCatalog={metadataFilters,originalFilters,displayName,inventoryKey,inventoryVisibilityEntries,visibilityLoad,visibilitySave,visibilityOff,nativeKey,nativeEntries,nativeCatalog,nativePages,filterNative,filterGrouped,filterTips,filterRemovedores,filterLegacy,whenVisibility,nativeDisabled,nativeConfig,mediaEntry,mediaVisibilityEntries,mediaGroupKey,rowKey,categoryPages,root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter,categoryImages,matchImages};
+window.BellaCatalog={queenTone,metadataFilters,originalFilters,displayName,inventoryKey,inventoryVisibilityEntries,visibilityLoad,visibilitySave,visibilityOff,nativeKey,nativeEntries,nativeCatalog,nativePages,filterNative,filterGrouped,filterTips,filterRemovedores,filterLegacy,whenVisibility,nativeDisabled,nativeConfig,mediaEntry,mediaVisibilityEntries,mediaGroupKey,rowKey,categoryPages,root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter,categoryImages,matchImages};
 })();

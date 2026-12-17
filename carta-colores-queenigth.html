@@ -745,6 +745,7 @@ footer small{
   <div
     class="grid"
     id="gridProductos"
+    data-bs-native-grid="queen"
   ></div>
 
 </section>
@@ -1371,6 +1372,7 @@ async function cargarInventario(){
           );
         if(!producto&&window.BellaProductVisibility?.hiddenRows.some(([code,p])=>!!buscarProducto({[code]:p},ref))){tarjeta.hidden=true;tarjeta.style.setProperty('display','none','important');tarjeta.inert=true;return;}
 
+        if(producto) tarjeta.dataset.codigo = Object.keys(productos).find(k=>productos[k]===producto)||producto.codigo||"";
         actualizarTarjeta(
           tarjeta,
           producto
@@ -1836,9 +1838,12 @@ function mostrarToast(mensaje){
    INICIAR
 ========================= */
 
-crearTarjetas();
-
-cargarInventario();
+window.BellaCatalogNativeReady = new Promise(resolve=>{
+  document.addEventListener("DOMContentLoaded",()=>{
+    crearTarjetas();
+    Promise.resolve(cargarInventario()).finally(resolve);
+  },{once:true});
+});
 
 </script>
 
@@ -1906,7 +1911,8 @@ cargarInventario();
     if(window.ResizeObserver)new ResizeObserver(ajustar).observe(area);else window.addEventListener("resize",ajustar);
   })();
   </script>
-<script defer src="catalogo-common.js?v=visibilidad-3"></script>
-<script defer src="catalogo-public.js?v=sections-2"></script>
+<script defer src="catalogo-common.js?v=queen-grilla-1"></script>
+<script defer src="catalogo-public.js?v=queen-grilla-1"></script>
 </body>
 </html>
+
