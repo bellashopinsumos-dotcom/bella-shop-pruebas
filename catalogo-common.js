@@ -71,7 +71,7 @@ async function categoryImages(page){
  for(const card of doc.querySelectorAll('article[data-codigo-odoo],article[data-ref],.producto-card[data-ref],article[data-codigo]')){
  const img=card.querySelector('.producto-imagen-wrap img,.product-image img,.producto-img img,img.producto-imagen,.visual img');if(!img)continue;
  const code=card.dataset.codigoOdoo||card.dataset.codigo||'',ref=card.dataset.ref||card.querySelector('.producto-ref,h3,h2')?.textContent||'',title=[card.querySelector('.producto-tipo,.tipo,.brand')?.textContent,ref,img.alt].filter(Boolean).join(' ');
- add(code,ref,title,img.getAttribute('src'))
+ add(code,ref,title,img.dataset.bsOriginalImage||img.getAttribute('src'))
  }
  // Queenigth genera sus tarjetas con JavaScript; el HTML por sí solo no las contiene.
  if(page==='carta-colores-queenigth.html'){
@@ -224,7 +224,7 @@ function staticEntry(card,page,base){
  if(card.dataset.bsMediaId||card.closest('.bs-media-section'))return null;
  const im=card.querySelector('.producto-imagen-wrap img,.product-image img,.producto-img img,img.producto-imagen,.visual img,.imagen img,.foto img,img');if(!im)return null;
  const code=String(card.dataset.codigoOdoo||card.dataset.codigo||card.dataset.ref||'').trim(),ref=String(card.dataset.ref||'').trim();if(!code)return null;
- const raw=im.getAttribute('src');if(!raw)return null;let image;try{image=new URL(raw,base).href;if(!originalURL(image))return null}catch{return null}
+ const raw=im.dataset.bsOriginalImage||im.getAttribute('src');if(!raw)return null;let image;try{image=new URL(raw,base).href;if(!originalURL(image))return null}catch{return null}
  const title=(card.querySelector('.producto-ref,h3,h2,h4')?.textContent||im.alt||ref||code).trim();
  return {item_key:visibilityKey('static',page,code,ref,originalURL(image)),category:page,code,title,variant:ref&&ref!==code?ref:'',image,type:'Ficha original',parent:'',group:false,filter_values:Object.fromEntries(['ml','cat','tipo','forma','color','filtro','zona','uso'].flatMap(k=>card.dataset[k]?[[k,card.dataset[k]]]:[]))};
 }
