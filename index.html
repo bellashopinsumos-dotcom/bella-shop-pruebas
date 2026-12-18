@@ -2608,16 +2608,19 @@ const publicadosExtra=[{"ref":"DN4882","barras":"DN4882","nombre":"Drill Inalám
 let inventarioBusqueda=[], indiceBusqueda=[], estadoCarga="cargando", seleccion=-1, resultadosActuales=[], categoriasActuales=[], limiteResultados=40, mostrandoTodos=false;
 const moneda=new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0});
 let bsPublicados=[],bsSuppressed=new Set();
-const preciosSetsDrill=new Map([["9875228f-973a-44db-aa86-1a0e5cec427b",30000],["f8a3d80e-ce95-487c-88aa-ceeeae00ed21",30000]]);
+const preciosPorPublicacion=new Map([["4cbe2468-cf65-44d3-9dbe-bbb4d5e880c2",14000],["fc192a42-bbdf-4d92-a999-71ce1b336f20",14000],["9875228f-973a-44db-aa86-1a0e5cec427b",30000],["f8a3d80e-ce95-487c-88aa-ceeeae00ed21",30000]]);
 function crearIndice(){
  const mapa=new Map();
  for(const p of [...bsPublicados,...publicados,...publicadosExtra])for(const k of [p.ref,p.barras]){if(k&&!mapa.has(compact(k)))mapa.set(compact(k),p)}
- indiceBusqueda=inventarioBusqueda.filter(p=>p&&p.nombre&&Number(p.disponible??p.a_la_mano??0)>0&&![p.codigo,p.referencia_interna,p.codigo_original_odoo,p.codigo_barras].some(v=>compact(v)==='nor16488')).map(p=>{
+ indiceBusqueda=inventarioBusqueda.filter(p=>p&&p.nombre&&Number(p.disponible??p.a_la_mano??0)>0&&![p.codigo,p.referencia_interna,p.codigo_original_odoo,p.codigo_barras].some(v=>compact(v)==='nor16488')).flatMap(p=>{
   const codes=[p.referencia_interna,p.codigo,p.codigo_barras,p.codigo_original_odoo].filter(Boolean);
-  const publicado=codes.map(k=>mapa.get(compact(k))).find(Boolean);
+  const generales=codes.some(k=>compact(k)==='general')?bsPublicados.filter(x=>compact(x.ref)==='general'):[];
+  const fichas=generales.length?generales:[codes.map(k=>mapa.get(compact(k))).find(Boolean)];
+  return fichas.map(publicado=>{
   const nombre=publicado?.nombre||p.nombre, url=publicado?.url||route(p);
   const ref=p.referencia_interna||p.codigo||p.codigo_original_odoo||p.codigo_barras||"";
-  return {nombre,codes,ref,stock:Number(p.disponible??p.a_la_mano),precio:preciosSetsDrill.get(publicado?.mediaId)??Number(p.precio_venta),url,publicado,img:publicado?.img,text:[nombre,p.nombre,...codes,p.marca,p.categoria,p.etiquetas,publicado?.tipo].filter(Boolean).join(" ")};
+  return {nombre,codes,ref,stock:Number(p.disponible??p.a_la_mano),precio:preciosPorPublicacion.get(publicado?.mediaId)??Number(p.precio_venta),url,publicado,img:publicado?.img,text:[nombre,p.nombre,...codes,p.marca,p.categoria,p.etiquetas,publicado?.tipo].filter(Boolean).join(" ")};
+  });
  });
  // Las referencias de proveedores que comparten una sola ficha no se muestran duplicadas.
  const grupos=new Map(),otros=[];
