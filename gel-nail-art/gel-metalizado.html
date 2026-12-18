@@ -41,5 +41,5 @@ function upd(g){let x=g.items[g.sel];document.getElementById("cant-"+g.id).value
 function add(gi){let g=CONFIG[gi],x=g.items[g.sel],p=INV[x.codigo];if(!p||+p.disponible<=0)return;let c=cart(),k="Gel Metalizado "+g.marca+" - "+x.codigo,ex=c.find(z=>z.clave===k),already=ex?+ex.cantidad:0;if(already+g.q>+p.disponible)return;if(ex)ex.cantidad=already+g.q;else c.push({clave:k,nombre:"Gel Metalizado "+g.marca+" Ref. "+x.ref,marca:g.marca,referencia:x.ref,codigo:p.codigo_original_odoo||p.codigo||x.codigo,precio:x.precio,cantidad:g.q,imagen:"gel-nail-art/"+g.imgs[0]});localStorage.setItem("bellaShopCarrito",JSON.stringify(c));let t=document.getElementById("toast");t.textContent="Gel Metalizado "+g.marca+" agregado a tu pedido 💕";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);show(gi)}
 fetch("../inventario.json?actualizacion="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{INV=d.productos||{};render()}).catch(()=>render());
 </script><script defer src="../catalogo-common.js"></script>
-<script defer src="../catalogo-public.js?v=sections-2"></script>
+<script defer src="../catalogo-public.js?v=gel-pg-1"></script>
 </body></html>
