@@ -42,7 +42,7 @@ function buscarProducto(productos,codigo){codigo=norm(codigo);if(!codigo)return 
 function actual(t,g){return g.opciones[Number(t.dataset.opcion)||0]}
 function carrito(){try{const c=JSON.parse(localStorage.getItem('bellaShopCarrito')||'[]');return Array.isArray(c)?c:[]}catch{return []}}
 function stock(o){return Math.max(0,Math.floor(Number(o._producto?.disponible)||0))}
-function precio(o){const n=Number(o._producto?.precio_venta);return Number.isFinite(n)&&n>0?n:null}
+function precio(o){if(o.mediaId==="4cbe2468-cf65-44d3-9dbe-bbb4d5e880c2")return 14000;const n=Number(o._producto?.precio_venta);return Number.isFinite(n)&&n>0?n:null}
 function clave(g,o){return o.key||g.clave+'-'+o.codigo.toLowerCase()}
 function restante(g,o){const p=o._producto;return Math.max(0,stock(o)-carrito().filter(x=>x.clave===clave(g,o)||x.key===clave(g,o)||norm(x.codigo)===norm(o.codigo)||norm(x.referencia)===norm(o.codigo)||(p&&x.codigo&&buscarProducto(productos,x.codigo)===p)).reduce((n,x)=>n+Math.max(0,Number(x.cantidad)||0),0))}
 function botonesPresentacion(g){if(g.opciones.length===1&&g.opciones[0].tono==="Única presentación")return '';return '<div class="label">ESCOGE LA PRESENTACIÓN</div><div class="presentaciones">'+g.opciones.map((o,j)=>'<button type="button" class="presentacion-btn" data-opcion="'+j+'" aria-pressed="false">'+esc(o.tono)+'</button>').join('')+'</div>'}
@@ -76,7 +76,7 @@ function integrar(rows,B){
   if(!f.multi_group&&existing.length===1){existing[0].o.imagen=img;continue}
   const name=String(row.title||p?.nombre||code),brand=String(f.marca||name.match(/\b(ILU|CANM|QUEENIGHT|QUEENIGTH|MUNA|CLOE|LATIN|CHICS|MARA|AMERICAN)\b/i)?.[0]||'GEL SÓLIDO'),size=String(f.multi_size||name.match(/\b\d+(?:[.,]\d+)?\s*(?:ML|GRAMOS|GR|G)\b/i)?.[0]||'');
   const tone=f.multi_group?[f.multi_tone||row.reference||code,f.multi_size].filter(Boolean).join(' · '):String(row.variant||'Única presentación');
-  const option={tono:tone,codigo:code,imagen:img,key:'BS:'+row.category+':'+code+':'+(row.variant||'')};
+  const option={mediaId:row.id,tono:tone,codigo:code,imagen:img,key:'BS:'+row.category+':'+code+':'+(row.variant||'')};
   if(f.shared_colors){for(const item of grupos)if(!item.clave.startsWith('admin-carta-'))item.opciones=item.opciones.filter(o=>!existing.some(v=>v.o===o));}
   if(f.multi_group){let g=charts.get(f.multi_group);if(!g){g={marca:brand,nombre:String(f.multi_name||name),imagen:img,clave:'admin-carta-'+f.multi_group,formato:'',shared:!!f.shared_colors,opciones:[]};charts.set(f.multi_group,g);grupos.push(g)}g.opciones.push(option)}
   else{grupos.push({marca:brand,nombre:name,imagen:img,clave:'admin-'+row.id,formato:size,opciones:[option]})}
