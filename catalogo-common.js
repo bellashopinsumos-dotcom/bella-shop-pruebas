@@ -8,6 +8,27 @@ async function request(path,{token,method='GET',body,headers={}}={}){const h={ap
 const media=path=>api+'/storage/v1/object/public/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
 let invPromise;function inventory(){return invPromise??=(fetch(new URL('inventario.json',root),{cache:'no-store',signal:AbortSignal.timeout(25000)}).then(r=>{if(!r.ok)throw Error('Inventario no disponible');return r.json()}).then(d=>{if(!d.productos||typeof d.productos!=='object')throw Error('Inventario inválido');return d.productos}).catch(e=>{invPromise=null;throw e}))}
 
+
+/* Find the visible product inside a transparent or plain-background photograph.
+   Check the whole perimeter before trimming; leave complex photographs untouched. */
+function productBounds(im){
+ const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!w||!h)return null;
+ const s=Math.min(1,420/Math.max(w,h)),cw=Math.max(1,Math.round(w*s)),ch=Math.max(1,Math.round(h*s));
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
+ ctx.drawImage(im,0,0,cw,ch);let data;try{data=ctx.getImageData(0,0,cw,ch).data}catch{return null}
+ const pixel=(x,y)=>{const i=(y*cw+x)*4;return [data[i],data[i+1],data[i+2],data[i+3]]};
+ const boundary=[];for(let i=0;i<=12;i++){const x=Math.round((cw-1)*i/12),y=Math.round((ch-1)*i/12);boundary.push(pixel(x,0),pixel(x,ch-1),pixel(0,y),pixel(cw-1,y))}
+ const transparent=boundary.every(p=>p[3]<28),background=[0,1,2].map(k=>boundary.map(p=>p[k]).sort((a,b)=>a-b)[Math.floor(boundary.length/2)]);
+ const difference=p=>Math.max(...background.map((v,i)=>Math.abs(p[i]-v)));
+ if(!transparent&&!boundary.every(p=>p[3]>245&&difference(p)<22))return null;
+ let x0=cw,y0=ch,x1=-1,y1=-1,count=0;
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=(y*cw+x)*4,alpha=data[i+3];if(transparent?alpha<22:alpha<22||Math.max(Math.abs(data[i]-background[0]),Math.abs(data[i+1]-background[1]),Math.abs(data[i+2]-background[2]))<19)continue;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);count++}
+ if(count<30||x1<x0||y1<y0)return null;
+ // Keep a margin of the original pixels for pale edges and gentle antialiasing.
+ const pad=Math.max(2,Math.ceil(Math.max(x1-x0,y1-y0)*.035));x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(cw,x1+pad+1);y1=Math.min(ch,y1+pad+1);
+ return {x:x0*w/cw,y:y0*h/ch,w:(x1-x0)*w/cw,h:(y1-y0)*h/ch};
+}
+
 /* Preserve the admin's pastel setting even in legacy/native product cards. */
 const bellaPhotoPrefs=new Map();let bellaPhotoObserver=null,bellaPhotoScheduled=false;
 function registerPhotoPrefs(list){
@@ -252,5 +273,5 @@ async function visibilitySave(item,disabled,token){const {item_key,category,code
 
 installStaticVisibility();
 function displayName(row){const title=String(row.title||''),detail=String(row.filter_values?.multi_tone||row.variant||'').trim();return detail&&!norm(title).endsWith(norm(detail))?title+' · '+detail:title}
-window.BellaCatalog={queenTone,metadataFilters,originalFilters,displayName,inventoryKey,inventoryVisibilityEntries,visibilityLoad,visibilitySave,visibilityOff,nativeKey,nativeEntries,nativeCatalog,nativePages,filterNative,filterGrouped,filterTips,filterRemovedores,filterLegacy,whenVisibility,nativeDisabled,nativeConfig,mediaEntry,mediaVisibilityEntries,mediaGroupKey,rowKey,categoryPages,root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter,categoryImages,matchImages};
+window.BellaCatalog={productBounds,queenTone,metadataFilters,originalFilters,displayName,inventoryKey,inventoryVisibilityEntries,visibilityLoad,visibilitySave,visibilityOff,nativeKey,nativeEntries,nativeCatalog,nativePages,filterNative,filterGrouped,filterTips,filterRemovedores,filterLegacy,whenVisibility,nativeDisabled,nativeConfig,mediaEntry,mediaVisibilityEntries,mediaGroupKey,rowKey,categoryPages,root,api,key,bucket,admin,categories,label,money,request,media,inventory,rows,el,norm,originalURL,scanFilters,categoryFilters,suggestedFilter,htmlSafe,allFilter,categoryImages,matchImages};
 })();

@@ -7,14 +7,14 @@ const replacements=new Map(list.filter(x=>x.original_image).map(x=>[originalURL(
 if(replacements.size&&page!=='catalogo-nuevo.html'){replaceImages();let scheduled=false;observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;replaceImages()})});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});}
 const separateToolColor=independentColor;const displayName=r=>B.displayName?B.displayName(r):r.title+(r.variant?' · '+r.variant:'');
 const optionRow=r=>r.filter_values?.multi_layout==='options';try{const states=await B.visibilityLoad();list=list.filter(r=>!optionRow(r)||(!states.get(B.rowKey(r))?.disabled&&!states.get(B.mediaGroupKey(r))?.disabled&&!states.get(B.inventoryKey(r.code))?.disabled&&!window.BellaProductVisibility?.isHidden(r.code)));}catch(e){console.warn('Visibilidad de opciones',e)}if(page!=='catalogo-nuevo.html'&&typeof window.BellaCatalogIntegrateOptions==='function'){try{const opts=list.filter(optionRow),remaining=await window.BellaCatalogIntegrateOptions(opts,B),keep=new Set(remaining.map(r=>r.id));list=list.filter(r=>!optionRow(r)||keep.has(r.id))}catch(e){console.warn('Integración de opciones',e)}}const sharedRows=list.filter(r=>r.filter_values?.shared_colors&&!optionRow(r)&&!separateToolColor(r));if(sharedRows.length){let sharedInv={};try{sharedInv=await inventory()}catch{}const codes=new Set(sharedRows.filter(r=>r.filter_values?.multi_layout==='card').map(r=>r.category+'|'+r.code));list=list.filter(r=>separateToolColor(r)||(r.filter_values?.shared_colors?(nativeGrid||Number(sharedInv[r.code]?.disponible)>0):!codes.has(r.category+'|'+r.code)));if(page!=='catalogo-nuevo.html'&&typeof window.BellaCatalogIntegrateColors==='function'){const items=list.filter(r=>r.filter_values?.shared_colors&&!optionRow(r)&&!separateToolColor(r));try{const remaining=await window.BellaCatalogIntegrateColors(items,B);const keep=new Set(remaining.map(r=>r.id));list=list.filter(r=>optionRow(r)||separateToolColor(r)||!r.filter_values?.shared_colors||keep.has(r.id))}catch(e){console.warn('Integración de colores',e)}}}
-const chartRows=list.filter(x=>!separateToolColor(x)&&!x.original_image&&x.filter_values?.multi_group&&(['card','carousel','options'].includes(x.filter_values.multi_layout)||page==='catalogo-nuevo.html'||page!=='polygel/polygel.html'));const chartIds=new Set(chartRows.map(r=>r.id));let added=list.filter(x=>!x.original_image&&!chartIds.has(x.id));if(page!=='catalogo-nuevo.html'&&typeof window.BellaCatalogIntegrate==='function'){try{const nativeIndependent=['herramientas/index.html','electricos/electricos.html'].includes(page),native=added.filter(r=>nativeIndependent||(!independentColor(r)&&!r.filter_values?.display_edited)),separate=added.filter(r=>!nativeIndependent&&(independentColor(r)||r.filter_values?.display_edited));added=[...await window.BellaCatalogIntegrate(native.sort((a,b)=>Number(independentColor(a))-Number(independentColor(b))),B),...separate]}catch(e){console.warn('Integración nativa',e);added=added.filter(r=>!Array.from(document.querySelectorAll('[data-bs-media-id]')).some(t=>t.dataset.bsMediaId===r.id))}}if(!added.length&&!chartRows.length)return;let inv;try{inv=await inventory()}catch(e){inv={};console.warn(e)}
+const chartRows=list.filter(x=>!separateToolColor(x)&&!x.original_image&&x.filter_values?.multi_group&&(['card','carousel','options'].includes(x.filter_values.multi_layout)||page==='catalogo-nuevo.html'||page!=='polygel/polygel.html'));const chartIds=new Set(chartRows.map(r=>r.id));let added=list.filter(x=>!x.original_image&&!chartIds.has(x.id));if(page!=='catalogo-nuevo.html'&&typeof window.BellaCatalogIntegrate==='function'){try{const nativeIndependent=['herramientas/index.html','electricos/electricos.html','tips y press on/index.html'].includes(page),editedNative=nativeIndependent||['pinceles/index.html','masglo-bases.html','masglo-brillos.html'].includes(page),native=added.filter(r=>nativeIndependent||(!independentColor(r)&&(editedNative||!r.filter_values?.display_edited))),separate=added.filter(r=>!native.includes(r));added=[...await window.BellaCatalogIntegrate(native.sort((a,b)=>Number(independentColor(a))-Number(independentColor(b))),B),...separate]}catch(e){console.warn('Integración nativa',e);added=added.filter(r=>!Array.from(document.querySelectorAll('[data-bs-media-id]')).some(t=>t.dataset.bsMediaId===r.id))}}if(!added.length&&!chartRows.length)return;let inv;try{inv=await inventory()}catch(e){inv={};console.warn(e)}
 const section=el('section','bs-media-section');section.id='bs-media';section.append(el('h2','','Nuevos productos'));const grid=nativeGrid||el('div','bs-media-grid');
 if(nativeGrid){
  await window.BellaCatalogNativeReady;
  const style=el('style');style.textContent='.bs-native-photo{width:100%;height:100%;border:0;background:transparent;cursor:zoom-in;display:block;padding:0}.bs-native-photo img{object-fit:contain!important}.bs-native-card h3{overflow-wrap:anywhere}.bs-native-card .badge{pointer-events:none}.bs-native-chart{grid-column:auto;display:flex;min-width:0;padding:13px;border-radius:23px}.bs-native-chart .bs-info{padding:17px 5px 7px}.bs-native-chart .bs-chart-photo{border-radius:17px}.bs-native-chart .bs-action{flex-wrap:wrap}.bs-native-chart .bs-button{flex:1;min-width:110px}.bs-native-chart .bs-chart-options{max-height:180px}';document.head.append(style);
-}else{section.append(grid);const anchor=document.querySelector('.contacto, footer');if(anchor)anchor.before(section);else document.body.append(section);}
+}else if(page==='catalogo-nuevo.html'){section.append(grid);const anchor=document.querySelector('.contacto, footer');if(anchor)anchor.before(section);else document.body.append(section);}
 
-const search=el('input');search.type='search';search.placeholder='Buscar en los nuevos productos…';search.setAttribute('aria-label','Buscar nuevos productos');search.style.cssText='width:100%;padding:12px;border:1px solid #e6bdce;border-radius:10px;margin-bottom:16px';if(!nativeGrid)section.insertBefore(search,grid);
+const search=el('input');search.type='search';search.placeholder='Buscar en los nuevos productos…';search.setAttribute('aria-label','Buscar nuevos productos');search.style.cssText='width:100%;padding:12px;border:1px solid #e6bdce;border-radius:10px;margin-bottom:16px';if(page==='catalogo-nuevo.html')section.insertBefore(search,grid);
 
 const dialog=el('dialog','bs-dialog bs-mobile-viewer'),bar=el('div','bs-dialog-bar'),area=el('div','bs-zoom-area'),large=el('img'),heading=el('div','bs-view-title'),title=el('strong'),foot=el('div','bs-view-foot'),controls=el('div','bs-view-controls'),percent=el('span','','100%');
 heading.append(el('small','','BELLA SHOP'),title);bar.append(heading);
@@ -89,11 +89,10 @@ function integrateClassic(rows){
  const templates=[...document.querySelectorAll('.producto-card[data-codigo-odoo]')].filter(t=>t.querySelector('.producto-imagen-wrap img')&&t.querySelector('.producto-ref')&&t.querySelector('.producto-precio')&&t.querySelector('.stock-producto')&&t.querySelector('.contenido-disponible')&&t.querySelector('.contenido-agotado')&&t.querySelector('.cantidad-producto input')&&t.querySelector('.btn-agregar-producto')&&t.querySelector('.producto-total strong'));
  if(!templates.length)return rows;
  for(const row of rows){
-  if(row.filter_values?.display_edited){remaining.push(row);continue}
-  const p=productoPorPublicacion(row),ml=String(row.title).match(/\b(\d+(?:[.,]\d+)?)\s*ML\b/i)?.[1],tone=independentColor(row)?(row.filter_values?.multi_tone||row.variant):String(row.title).match(/\bREF\.?\s*[:\-]?\s+(.+)$/i)?.[1]?.trim()||(row.reference&&row.reference!==row.code&&!/^\d{8,}$/.test(row.reference)?row.reference:row.title);
+    const p=productoPorPublicacion(row),ml=String(row.title).match(/\b(\d+(?:[.,]\d+)?)\s*ML\b/i)?.[1],tone=independentColor(row)?(row.filter_values?.multi_tone||row.variant):String(row.title).match(/\bREF\.?\s*[:\-]?\s+(.+)$/i)?.[1]?.trim()||(row.reference&&row.reference!==row.code&&!/^\d{8,}$/.test(row.reference)?row.reference:row.title);
   if(!p){remaining.push(row);continue}
   const existing=templates.filter(t=>t.dataset.codigoOdoo===row.code);
-  if(existing.length===1&&!row.variant){const t=existing[0],im=t.querySelector('.producto-imagen-wrap img'),wrap=im.closest('.producto-imagen-wrap');const prev=im.src;im.removeAttribute('srcset');im.removeAttribute('onerror');im.src=media(row.image_path);im.style.objectFit='contain';if(row.pastel){wrap.classList.add('bs-pastel');im.style.background='transparent'}im.addEventListener('error',()=>im.src=prev,{once:true});continue}
+  if(existing.length===1&&!row.variant){const t=existing[0];if(row.filter_values?.display_edited){t.querySelector('.producto-ref').textContent=String(row.title).toUpperCase();t.dataset.ref=row.title}const im=t.querySelector('.producto-imagen-wrap img'),wrap=im.closest('.producto-imagen-wrap');const prev=im.src;im.removeAttribute('srcset');im.removeAttribute('onerror');im.src=media(row.image_path);im.style.objectFit='contain';if(row.pastel){wrap.classList.add('bs-pastel');im.style.background='transparent'}im.addEventListener('error',()=>im.src=prev,{once:true});continue}
   if(existing.length&&!independentColor(row)){remaining.push(row);continue}
   const same=ml?templates.filter(t=>new RegExp('\\b'+ml.replace(/[.,]/g,'[.,]')+'\\s*ML\\b','i').test(t.querySelector('.producto-tipo')?.textContent||'')):templates;
   const t0=existing[0]||same[0]||templates[0];if(!t0.parentElement){remaining.push(row);continue}
@@ -140,5 +139,90 @@ function renderNative(){
  [...grid.children].sort(compare).forEach(c=>grid.append(c));
  if(location.hash==='#bs-media')grid.scrollIntoView({block:'start'});
 }
-function render(){const q=B.norm(search.value);const active={};for(const b of document.querySelectorAll('button.activo,button.active,button[aria-pressed="true"]')){if(b.closest('[hidden]')||!b.getClientRects().length)continue;for(const k of ['ml','cat','tipo','forma','color','filtro','zona','uso','complemento'])if(b.dataset[k]&&!/^(todos?|todas?|all|menor|mayor)$/i.test(b.dataset[k])&&!(k==='forma'&&b.dataset[k]==='color'))active[k]=b.dataset[k];const m=b.getAttribute('onclick')?.match(/filtrarProductos\(['"]([^'"]+)['"]/);if(m&&!/^(todos?|todas?)$/i.test(m[1]))active.cat=m[1]}const matches=r=>Object.entries(active).every(([k,v])=>String(r.filter_values?.[k]||'')===v);const groups=new Map();for(const r of chartRows){if(page!=='catalogo-nuevo.html'&&!matches(r))continue;const key=r.category+'|'+r.filter_values.multi_group;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}const charts=[...groups.values()].filter(g=>g.some(r=>B.norm(r.filter_values.multi_name+' '+r.title+' '+r.reference+' '+r.code).includes(q))).sort((a,b)=>Number(b.some(r=>Number(inv[r.code]?.disponible)>0))-Number(a.some(r=>Number(inv[r.code]?.disponible)>0)));const available=r=>Number(inv[r.code]?.disponible)>0&&Number.isFinite(Number(inv[r.code]?.precio_venta))&&Number(inv[r.code]?.precio_venta)>0;const cards=[...charts.map(g=>({ready:g.some(available),draw:()=>chartCard(g)})),...added.filter(r=>B.norm(r.title+' '+r.reference+' '+r.code+' '+(r.variant||'')).includes(q)&&(page==='catalogo-nuevo.html'||matches(r))).map(r=>({ready:available(r),draw:()=>card(r)}))];cards.sort((a,b)=>Number(b.ready)-Number(a.ready));grid.replaceChildren(...cards.map(c=>c.draw()))}if(nativeGrid){renderNative();return}search.value=new URLSearchParams(location.search).get('bsq')||'';search.oninput=render;if(page!=='catalogo-nuevo.html')document.addEventListener('click',e=>{if(e.target.closest('button[data-ml],button[data-cat],button[data-complemento],button[data-tipo],button[data-forma],button[data-color],button[data-filtro],.filtro-btn'))queueMicrotask(render)});render();if(location.hash==='#bs-media')section.scrollIntoView({block:'start'});
-})().catch(e=>console.warn('BellaShop catálogo adicional',e));
+/* The native product grid is the only catalog layout. The standalone new-products
+   page may still search across categories. */
+const suppliedGridSelectors={
+ 'tips y press on/index.html':'#grid',
+ 'electricos/electricos.html':'#productos',
+ 'herramientas/index.html':'#productos',
+ 'pinceles/index.html':'#productos',
+ 'removedores/removedores.html':'#productos',
+ 'gel-nail-art/spider-gel.html':'#productos',
+ 'liquido-moldeador.html':'#productos',
+ 'masglo-bases.html':'#productos',
+ 'masglo-brillos.html':'#productos',
+ 'esmaltes-ilu/tonos-ilu.html':'main.wrap'
+};
+const generatedHosts=new WeakMap();
+function attachGrid(container){
+ if(!container)return null;
+ let host=generatedHosts.get(container);if(host?.isConnected)return host;
+ host=el('div','bs-media-grid bs-integrated-grid');host.style.cssText='width:100%;max-width:1220px;margin:20px auto 0';container.append(host);generatedHosts.set(container,host);return host;
+}
+function targetFor(row){
+ if(page==='catalogo-nuevo.html')return grid;
+ if(page==='polygel/polygel.html'){
+  const cat=row.filter_values?.cat||'polygel',specific=document.getElementById('productos-'+cat);if(specific)return specific;
+ }
+ const explicit=suppliedGridSelectors[page];
+ if(explicit){const host=document.querySelector(explicit);if(host){if(page==='esmaltes-ilu/tonos-ilu.html')return attachGrid(host);return host}}
+ const known=[...document.querySelectorAll('#gridProductos,#productosGrid,#grid,.productos-grid,.saturados-grid,.grid-productos,.acrilicos-grid,.producto-grid,.grid')].filter(g=>!g.closest('.bs-media-section,.bs-integrated-grid,header,footer,.bs-dialog')&&!g.matches('.ref-grid')&&getComputedStyle(g).display==='grid');
+ if(known.length){const matching=known.find(g=>[...g.children].some(c=>c.dataset.ml&&String(c.dataset.ml)===String(row.filter_values?.ml)));return matching||known[0]}
+ const empty=document.querySelector('.bs-empty-placeholder,.vacio');
+ if(empty&&!empty.closest('header,footer')){let host=generatedHosts.get(empty);if(!host?.isConnected){host=el('div','bs-media-grid bs-integrated-grid');host.style.cssText='max-width:1220px;margin:24px auto;padding:0 5%';empty.before(host);empty.hidden=true;generatedHosts.set(empty,host)}return host}
+ const parent=document.querySelector('.producto-carta,section.producto,.productos-contenido,.productos-seccion,main.contenido,main.catalogo,main,.seccion,.catalogo');
+ if(parent)return attachGrid(parent);
+ const anchor=document.querySelector('.contacto,footer');let host=document.getElementById('bs-media');
+ if(!host){host=el('div','bs-media-grid bs-integrated-grid');host.id='bs-media';host.style.cssText='max-width:1220px;margin:24px auto;padding:0 5%';if(anchor)anchor.before(host);else document.body.append(host)}
+ return host;
+}
+const available=r=>{const p=productoPorPublicacion(r);return Number(p?.disponible)>0&&Number.isFinite(Number(p?.precio_venta))&&Number(p.precio_venta)>0};
+function activeFilters(){
+ const active={};
+ for(const b of document.querySelectorAll('button.activo,button.active,button[aria-pressed="true"]')){
+  if(b.closest('[hidden],.bs-media-card,.bs-dialog')||!b.getClientRects().length)continue;
+  for(const k of ['ml','cat','tipo','forma','color','filtro','zona','uso','complemento','herramienta'])if(b.dataset[k]&&!/^(todos?|todas?|all|menor|mayor)$/i.test(b.dataset[k])&&!(k==='forma'&&b.dataset[k]==='color'))active[k]=b.dataset[k];
+  const m=b.getAttribute('onclick')?.match(/filtrarProductos\(['"]([^'"]+)['"]/);if(m&&!/^(todos?|todas?)$/i.test(m[1]))active.cat=m[1];
+ }
+ for(const key of ['conexion','rpm','watts','tipo-lampara']){const select=document.getElementById(key);if(select?.getClientRects().length&&select.value&&!B.allFilter(select.value))active[key]=select.value}
+ return active;
+}
+const filterMatch=(r,filters)=>Object.entries(filters).every(([k,v])=>{const value=r.filter_values?.[k];return Array.isArray(value)?value.map(String).includes(v):String(value??'')===v});
+const groups=new Map();for(const r of chartRows){const k=r.category+'|'+r.filter_values.multi_group;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+const publications=[...added.map(r=>({rows:[r],make:()=>card(r)})),...[...groups.values()].map(rows=>({rows,make:()=>chartCard(rows)}))];
+const knownNodes=new Map();
+function buildEntry(entry){
+ let node=knownNodes.get(entry);if(node)return node;node=entry.make();node.dataset.bsMediaId=String(entry.rows[0].id);node.dataset.bsIntegrated='true';node.dataset.ref=entry.rows[0].reference||entry.rows[0].code;node.dataset.stock=entry.rows.some(available)?'1':'0';for(const [k,v] of Object.entries(entry.rows[0].filter_values||{})){if(['ml','cat','tipo','forma','color','filtro','zona','uso','complemento'].includes(k)&&typeof v==='string')node.dataset[k]=v}
+ knownNodes.set(entry,node);return node;
+}
+const integrationStyle=el('style');integrationStyle.textContent='[data-bs-integrated=true]{border-radius:24px;border-color:#f0d8e1;box-shadow:0 12px 30px #602a3d14;color:#382a30;min-width:0}[data-bs-integrated=true][hidden]{display:none!important}[data-bs-integrated=true] .bs-name{font:500 23px/1.2 Georgia,serif;text-transform:uppercase}[data-bs-integrated=true] .bs-price{color:#d94a79;font-weight:900;font-size:21px}[data-bs-integrated=true] .bs-info{display:flex;flex-direction:column;padding:19px;gap:8px}[data-bs-integrated=true] .bs-button{background:#e65385;border-radius:40px;min-height:42px;font-size:11px;font-weight:900}[data-bs-integrated=true] .bs-stock{color:#2b8252;font-weight:700}[data-bs-integrated=true] .bs-unavailable{color:#b84260;background:#fff1f4;border-radius:10px;padding:10px;text-align:center}[data-bs-integrated=true] .bs-action{flex-wrap:wrap}[data-bs-integrated=true] .bs-action .bs-button{flex:1}[data-bs-integrated=true] .bs-qty input{width:36px;border:0;background:none;padding:4px;text-align:center;font-weight:800}[data-bs-integrated=true] .bs-chart-option[aria-pressed=true]{background:#e65385;border-color:#e65385}[data-bs-integrated=true] .bs-chart-option{border-radius:999px;color:#d64e7b}[data-bs-integrated=true] .bs-chart-option[aria-pressed=true]{color:white}[data-bs-integrated=true] .bs-chart-option:disabled{opacity:.45;cursor:not-allowed}.bs-integrated-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media(max-width:900px){.bs-integrated-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.bs-integrated-grid{grid-template-columns:1fr}[data-bs-integrated=true] .bs-info{padding:14px}[data-bs-integrated=true] .bs-name{font-size:19px}}';
+ if(page==='tips y press on/index.html')integrationStyle.textContent+='#grid>[data-bs-integrated=true]{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;min-height:0}#grid>[data-bs-integrated=true] .bs-info{padding:32px 38px}#grid>[data-bs-integrated=true] .bs-name{font-size:30px}@media(max-width:900px){#grid>[data-bs-integrated=true]{grid-template-columns:1fr}#grid>[data-bs-integrated=true] .bs-info{padding:24px 18px}#grid>[data-bs-integrated=true] .bs-name{font-size:24px}}';
+ document.head.append(integrationStyle);
+function renderIntegrated(){
+ const filter=activeFilters(),query=page==='catalogo-nuevo.html'?B.norm(search.value):'';
+ if(page==='catalogo-nuevo.html'){grid.replaceChildren();knownNodes.clear()}
+ const ordered=[...publications].sort((a,b)=>Number(b.rows.some(available))-Number(a.rows.some(available)));
+ for(const entry of ordered){
+  const visible=entry.rows.some(r=>(page==='catalogo-nuevo.html'||filterMatch(r,filter))&&(!query||B.norm((r.filter_values?.multi_name||'')+' '+r.title+' '+r.reference+' '+r.code+' '+(r.variant||'')).includes(query)));
+  const node=buildEntry(entry);node.hidden=!visible;
+  const host=targetFor(entry.rows[0]);if(!host)continue;
+  if(node.parentElement!==host){
+   const unavailable=[...host.children].find(c=>!c.dataset.bsIntegrated&&(c.matches('.agotado,.no-disponible,[data-stock="0"]')));
+   if(entry.rows.some(available)&&unavailable)host.insertBefore(node,unavailable);else host.append(node);
+  }
+  // Remove an old "empty" notice while an integrated card is visible.
+  if(visible)for(const n of host.children)if(n!==node&&n.matches('.vacio,.bs-empty-placeholder,.sin-productos'))n.hidden=true;
+ }
+}
+if(nativeGrid){renderNative();return}
+ if(page==='catalogo-nuevo.html'){search.value=new URLSearchParams(location.search).get('bsq')||'';search.oninput=renderIntegrated;renderIntegrated();if(location.hash==='#bs-media')section.scrollIntoView({block:'start'});return}
+ renderIntegrated();
+ let scheduled=false;const schedule=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;renderIntegrated()})}};
+ document.addEventListener('click',e=>{if(e.target.closest('button[data-ml],button[data-cat],button[data-complemento],button[data-tipo],button[data-forma],button[data-color],button[data-filtro],.filtro-btn'))schedule()});
+ document.addEventListener('change',e=>{if(e.target.matches('select'))schedule()});
+ // Some older pages redraw the original grid when stock or filters change.
+ // Reattach the same existing nodes, avoiding duplicate cards or event handlers.
+ const gridObserver=new MutationObserver(records=>{if(records.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&!n.matches?.('[data-bs-integrated=true]')&&!n.closest?.('[data-bs-integrated=true]'))||[...m.removedNodes].some(n=>n.nodeType===1&&n.matches?.('[data-bs-integrated=true]'))))schedule()});
+ gridObserver.observe(document.body,{subtree:true,childList:true});
+ const q=new URLSearchParams(location.search).get('bsq');if(q){const e=publications.find(e=>e.rows.some(r=>B.norm(r.code)===B.norm(q)||B.norm(r.reference)===B.norm(q)));if(e)knownNodes.get(e)?.scrollIntoView({block:'start'})}
+})().catch(e=>console.warn('BellaShop catálogo integrado',e));

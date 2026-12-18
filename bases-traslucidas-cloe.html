@@ -1488,7 +1488,25 @@
     window.addEventListener("pageshow", () => window.scrollTo(0, 0));
   </script>
 
-<script defer src="catalogo-common.js"></script>
-<script defer src="catalogo-public.js?v=sections-2"></script>
+<script defer src="catalogo-common.js?v=integracion-20261218-1"></script>
+<script defer src="catalogo-public.js?v=integracion-20261218-1"></script>
+
+<style>
+/* The catalog retains its original 4:3 card and original color pixels. */
+.producto-imagen-wrap .producto-imagen{object-fit:contain!important;object-position:center}
+.producto-imagen-wrap .producto-imagen.cloe-encuadre{transform:scale(var(--cloe-scale,1)) translate(var(--cloe-x,0%),var(--cloe-y,0%));transform-origin:center}
+</style>
+<script>
+(()=>{
+ const measured={"27223724-6362-4f4a-a6bd-10ff4e0c8bbf.webp":[3.932,0,-4],"75e4606e-638b-4553-b8c3-3246f2966ece.webp":[3.8571,0.2917,-2.2222],"e5f7a943-3848-48d9-9556-c4c4955d9171.webp":[4.5,0.2083,-1.3333],"0567eafd-a4f1-4197-889f-417b740167c3.webp":[4.5,0.25,-1.4444],"2552862a-5de0-4cec-99be-2f51d677724e.webp":[3.8942,0.0833,-3],"6c8c1156-2621-4ca8-ba24-a3cb339bf0fa.webp":[1.8621,1.2083,-6.3889],"9f7fc353-0d91-4e30-abe4-637592597a07.webp":[1.8243,0.7083,-4.4444],"324185ae-4e18-4624-b0b6-71639407a971.webp":[3.6818,0.7083,-2.7778],"0462c776-e034-49dc-811a-0d402a71170d.webp":[3.932,0.5417,-2.3333],"2bdf2172-9f51-4128-892b-0cbe477c487b.webp":[3.6,0.6667,-2.1667],"c51ce954-20b3-4584-8ea5-e4e1715325ab.webp":[3.5683,0.9583,-2.2778],"571c37e9-c4b3-4dcb-8831-58c5ac30a15a.webp":[3.6652,0.875,-2.6111],"2d349507-b060-41ce-abb4-b5d089060fa3.webp":[3.5526,0.375,-2.2222],"363c948f-fe61-407f-aa8c-6aef046894c4.webp":[1,1.375,-0.8333],"98ce7324-5fc7-4a8a-99ce-2168d5bc02bd.webp":[3.932,0.3333,-4.2222],"969fa8fa-7df3-4459-8f78-3247cb2bf92f.webp":[3.913,0.0417,-3.8333],"dbe4b544-a73b-4f40-93bd-26a9d0239dde.webp":[3.75,0.0833,-3.4444]};
+ const update=im=>{
+  const path=(im.src||'').split('?')[0].split('/').pop(),fit=measured[path];
+  if(!fit||fit[0]<=1){im.classList.remove('cloe-encuadre');return}
+  im.style.setProperty('--cloe-scale',fit[0]);im.style.setProperty('--cloe-x',fit[1]+'%');im.style.setProperty('--cloe-y',fit[2]+'%');im.classList.add('cloe-encuadre');
+ };
+ const scan=()=>document.querySelectorAll('.producto-imagen-wrap img.producto-imagen').forEach(update);
+ document.addEventListener('DOMContentLoaded',()=>{scan();new MutationObserver(scan).observe(document.querySelector('.productos-grid')||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src','srcset']})});
+})();
+</script>
 </body>
 </html>
