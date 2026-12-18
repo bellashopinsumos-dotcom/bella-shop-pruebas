@@ -40,6 +40,10 @@ function open(row){if(dialog.open)return;origin=document.activeElement;zoom=1;x=
 
 function cart(){try{const a=JSON.parse(localStorage.getItem('bellaShopCarrito')||'[]');return Array.isArray(a)?a:[]}catch{return []}}
 function usedStock(row,p,items=cart()){const aliases=new Set([row.code,p?.codigo,p?.codigo_original_odoo,p?.referencia_interna,p?.codigo_barras].filter(Boolean).map(B.norm));return items.filter(x=>(row._legacyKey&&x.clave===row._legacyKey)||[x.codigo,x.baseRef,x.referencia].some(v=>v&&aliases.has(B.norm(v)))).reduce((n,x)=>n+(Number(x.cantidad)||0),0)}
+function productoPorPublicacion(row){
+ const producto=inv[row.code];
+ return producto && row.id==='fc192a42-bbdf-4d92-a999-71ce1b336f20' ? {...producto,precio_venta:14000} : producto;
+}
 function add(row,p,q,msg){const stock=Math.max(0,Math.floor(Number(p.disponible)||0));const price=Number(p.precio_venta);const a=cart(),id='BS:'+row.category+':'+row.code+':'+row.variant;const used=usedStock(row,p,a);if(!Number.isInteger(q)||q<1||q+used>stock||!Number.isFinite(price)||price<=0){msg.textContent='Cantidad o precio no disponible.';return}const hit=a.find(x=>x.clave===id||(row._legacyKey&&x.clave===row._legacyKey));if(hit){hit.codigo=row.code;hit.cantidad+=q;hit.precio=price;hit.nombre=displayName(row);hit.color=row.filter_values?.multi_tone||row.variant||'';hit.mediaId=row.id;if(row._legacyKey)hit.imagen=media(row.image_path)}else a.push({clave:id,key:id,codigo:row.code,nombre:displayName(row),referencia:row.reference||row.code,precio:price,cantidad:q,imagen:media(row.image_path),...((row.filter_values?.multi_tone||row.variant)?{color:row.filter_values?.multi_tone||row.variant}:{}),mediaId:row.id});try{localStorage.setItem('bellaShopCarrito',JSON.stringify(a));msg.textContent='✓ Agregado al pedido';window.dispatchEvent(new Event('bellashop:cart'))}catch{msg.textContent='No se pudo guardar el pedido.'}}
 function nativeTone(row,p){
  const ref=String(row.reference||'').trim(),variant=String(row.filter_values?.multi_tone||row.variant||'').trim();
@@ -48,7 +52,7 @@ function nativeTone(row,p){
  return B.queenTone?.(page,row.title)||B.queenTone?.(page,p?.nombre)||ref||row.code;
 }
 function nativeCard(row){
- const p=inv[row.code],price=Number(p?.precio_venta),stock=Math.max(0,Math.floor(Number(p?.disponible)||0)),valid=Number.isFinite(price)&&price>0,ok=stock>0&&valid,tone=nativeTone(row,p);
+ const p=productoPorPublicacion(row),price=Number(p?.precio_venta),stock=Math.max(0,Math.floor(Number(p?.disponible)||0)),valid=Number.isFinite(price)&&price>0,ok=stock>0&&valid,tone=nativeTone(row,p);
  const c=el('article','producto bs-native-card'+(ok?'':' no-disponible'));c.dataset.bsMediaId=String(row.id);c.dataset.codigo=row.code;c.dataset.ref=tone;c.dataset.stock=String(ok?stock:0);
  const wrap=el('div','imagen-contenedor'+(row.pastel?' bs-pastel':'')),photo=el('button','bs-native-photo'),img=el('img'),badge=el('span','badge',ok?'DISPONIBLE':!p?'CÓDIGO NO ENCONTRADO':'NO DISPONIBLE');
  photo.type='button';photo.setAttribute('aria-label','Ampliar imagen de '+row.title);img.src=media(row.image_path);img.alt=row.title;img.loading='lazy';photo.append(img);photo.onclick=()=>open(row);wrap.append(photo,badge);
@@ -62,7 +66,7 @@ function nativeCard(row){
 }
 function card(row){
  if(nativeGrid)return nativeCard(row);
- const p=inv[row.code],stock=Math.max(0,Math.floor(Number(p?.disponible)||0)),price=Number(p?.precio_venta),valid=Number.isFinite(price)&&price>0,ok=stock>0&&valid;
+ const p=productoPorPublicacion(row),stock=Math.max(0,Math.floor(Number(p?.disponible)||0)),price=Number(p?.precio_venta),valid=Number.isFinite(price)&&price>0,ok=stock>0&&valid;
  const c=el('article','bs-media-card'),photo=el('button','bs-photo'+(row.pastel?' bs-pastel':'')),img=el('img');
  photo.type='button';photo.setAttribute('aria-label','Ampliar '+row.title);img.src=media(row.image_path);img.alt=row.title;img.loading='lazy';img.decoding='async';photo.append(img);photo.onclick=()=>open(row);c.append(photo);
  const info=el('div','bs-info'),st=el('div','bs-stock'+(!ok?' bs-unavailable':''),!p?'CÓDIGO NO ENCONTRADO':!valid?'PRECIO NO DISPONIBLE':ok?stock+' disponibles':'TEMPORALMENTE NO DISPONIBLE');
@@ -86,7 +90,7 @@ function integrateClassic(rows){
  if(!templates.length)return rows;
  for(const row of rows){
   if(row.filter_values?.display_edited){remaining.push(row);continue}
-  const p=inv[row.code],ml=String(row.title).match(/\b(\d+(?:[.,]\d+)?)\s*ML\b/i)?.[1],tone=independentColor(row)?(row.filter_values?.multi_tone||row.variant):String(row.title).match(/\bREF\.?\s*[:\-]?\s+(.+)$/i)?.[1]?.trim()||(row.reference&&row.reference!==row.code&&!/^\d{8,}$/.test(row.reference)?row.reference:row.title);
+  const p=productoPorPublicacion(row),ml=String(row.title).match(/\b(\d+(?:[.,]\d+)?)\s*ML\b/i)?.[1],tone=independentColor(row)?(row.filter_values?.multi_tone||row.variant):String(row.title).match(/\bREF\.?\s*[:\-]?\s+(.+)$/i)?.[1]?.trim()||(row.reference&&row.reference!==row.code&&!/^\d{8,}$/.test(row.reference)?row.reference:row.title);
   if(!p){remaining.push(row);continue}
   const existing=templates.filter(t=>t.dataset.codigoOdoo===row.code);
   if(existing.length===1&&!row.variant){const t=existing[0],im=t.querySelector('.producto-imagen-wrap img'),wrap=im.closest('.producto-imagen-wrap');const prev=im.src;im.removeAttribute('srcset');im.removeAttribute('onerror');im.src=media(row.image_path);im.style.objectFit='contain';if(row.pastel){wrap.classList.add('bs-pastel');im.style.background='transparent'}im.addEventListener('error',()=>im.src=prev,{once:true});continue}
