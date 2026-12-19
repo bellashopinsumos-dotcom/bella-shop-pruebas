@@ -5,7 +5,7 @@ const categories=["base-coat.html","base-rubber-color.html","base-rubber-transpa
 const label=p=>p.replace(/\.html$/,'').replace(/\/index$/,'').replace(/\//g,' · ').replace(/-/g,' ').toUpperCase();
 const money=v=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(v);
 async function request(path,{token,method='GET',body,headers={}}={}){const h={apikey:key,...headers};if(token)h.Authorization='Bearer '+token;if(body&&!(body instanceof Blob)){h['Content-Type']='application/json';body=JSON.stringify(body)}const r=await fetch(api+path,{method,headers:h,body,cache:'no-store',signal:AbortSignal.timeout(25000)});const t=await r.text();let data;try{data=JSON.parse(t)}catch{data=t}if(!r.ok)throw Object.assign(Error(data?.message||data?.msg||data?.error_description||data?.error||('HTTP '+r.status)),{status:r.status});return data}
-const media=path=>api+'/storage/v1/object/public/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
+const media=path=>typeof path==='string'&&path.startsWith(root.href)&&originalURL(path)?path:api+'/storage/v1/object/public/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
 let invPromise;function inventory(){return invPromise??=(fetch(new URL('inventario.json',root),{cache:'no-store',signal:AbortSignal.timeout(25000)}).then(r=>{if(!r.ok)throw Error('Inventario no disponible');return r.json()}).then(d=>{if(!d.productos||typeof d.productos!=='object')throw Error('Inventario inválido');return d.productos}).catch(e=>{invPromise=null;throw e}))}
 
 
@@ -40,7 +40,7 @@ function registerPhotoPrefs(list){
 }
 function schedulePhotoPrefs(){if(bellaPhotoScheduled)return;bellaPhotoScheduled=true;requestAnimationFrame(()=>{bellaPhotoScheduled=false;for(const im of document.images){const src=im.src,matched=bellaPhotoPrefs.get(src)===true;im.classList.toggle('bella-admin-format',bellaPhotoPrefs.has(src));const old=im._bellaPastelWrap;const wrap=im.closest('.producto-imagen-wrap,.producto-img,.product-image,.visual,.imagen,.ver-foto,.bs-photo,.bs-chart-photo,.bs-zoom-area,.visor-area,.foto-item,.producto-imagen,.product-photo,.imagen-producto,.foto-producto,.imagen-wrap')||im;if(old&&(!matched||old!==wrap)){old.classList.remove('bella-admin-pastel');im.classList.remove('bella-admin-photo');im._bellaPastelWrap=null}if(matched){wrap.classList.add('bella-admin-pastel');im.classList.add('bella-admin-photo');im._bellaPastelWrap=wrap}}})}
 
-async function rows(category,token){let all=[];for(let off=0;;off+=500){let q=new URLSearchParams({select:'*',order:'id.asc',limit:'500',offset:String(off)});if(category)q.set('category','eq.'+category);if(!token)q.set('published','eq.true');const a=await request('/rest/v1/bs_catalog_media?'+q,{token});if(!Array.isArray(a))throw Error('Catálogo inválido');all.push(...a.map(r=>r.category==='electricos/electricos.html'&&r.filter_values?.cat==='puntas-drill'?{...r,filter_values:{...r.filter_values,cat:'otros',complemento:'puntas-drill'}}:r));if(a.length<500){if(!token){try{await visibilityLoad();await window.BellaProductVisibility?.ready;all=all.filter(r=>!visibilityOff(rowKey(r))&&!visibilityOff(mediaGroupKey(r))&&!window.BellaProductVisibility?.isHidden(r.code))}catch(e){console.warn('Visibilidad no disponible',e)}registerPhotoPrefs(all);}return all;}}}
+async function rows(category,token){let all=[];for(let off=0;;off+=500){let q=new URLSearchParams({select:'*',order:'id.asc',limit:'500',offset:String(off)});if(category)q.set('category','eq.'+category);if(!token)q.set('published','eq.true');const a=await request('/rest/v1/bs_catalog_media?'+q,{token});if(!Array.isArray(a))throw Error('Catálogo inválido');all.push(...a.map(r=>r.category==='electricos/electricos.html'&&r.filter_values?.cat==='puntas-drill'?{...r,filter_values:{...r.filter_values,cat:'otros',complemento:'puntas-drill'}}:r));if(a.length<500){if(!token){try{await visibilityLoad();await window.BellaProductVisibility?.ready;all=all.filter(r=>!visibilityOff(rowKey(r))&&!visibilityOff(mediaGroupKey(r))&&!window.BellaProductVisibility?.isHidden(r.code))}catch(e){console.warn('Visibilidad no disponible',e)}if(category)all.push(...transferredRows(category,all));registerPhotoPrefs(all);}return all;}}}
 function el(t,cls,txt){const e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
 function originalURL(path){try{const u=new URL(path,root);return u.origin===root.origin&&u.pathname.startsWith(root.pathname)?decodeURIComponent(u.pathname):''}catch{return ''}}
@@ -163,7 +163,23 @@ const nativeIdentity=x=>[nativeCode(x),x.uid||x.nombre||'',x.color||''];
 const nativeVariant=v=>String(v.id||v.color||v.nombre||'');
 const nativeKey=(page,x,v)=>visibilityKey('native',page,...nativeIdentity(x),v?nativeVariant(v):'');
 const rowKey=r=>visibilityKey('media',r.id);
-const visibilityOff=k=>visibilityStates.get(k)?.disabled===true;
+function transferData(m){
+ try{const d=JSON.parse(m?.variant||'{}').transfer;
+ if(d&&categories.includes(m.category)&&categories.includes(d.from)&&d.from!==m.category&&d.code&&typeof d.image==='string'&&d.image.startsWith(root.href)&&originalURL(d.image)&&/^[a-f0-9-]{36}$/i.test(d.id))return d}catch{}
+}
+function transferredRows(page,list){
+ const result=[];
+ for(const m of visibilityStates.values()){
+  if(m.category!==page)continue;
+  const d=transferData(m);if(!d)continue;
+  let key;try{const a=JSON.parse(m.item_key);if(a[0]!=='catalog-meta')continue;key=a[1]}catch{continue}
+  if(visibilityStates.get(key)?.disabled||visibilityStates.get(inventoryKey(d.code))?.disabled||window.BellaProductVisibility?.isHidden(d.code))continue;
+  if(list.some(r=>!r.original_image&&r.code===d.code&&!r.variant&&!r.filter_values?.multi_group))continue;
+  result.push({id:d.id,category:page,code:d.code,reference:m.code,title:m.title,variant:'',published:true,pastel:d.pastel,image_path:d.photo||new URL(d.image).href,filter_values:{...metadataFilters(m),display_edited:true}});
+ }
+ return result
+}
+const visibilityOff=k=>visibilityStates.get(k)?.disabled===true||!!transferData(visibilityStates.get(visibilityKey('catalog-meta',k)));
 function metadataFilters(row){try{const f=JSON.parse(row?.variant||'');const filters=f&&typeof f==='object'&&!Array.isArray(f)?f.filters||{}:{};return filters.cat==='puntas-drill'?{...filters,cat:'otros',complemento:'puntas-drill'}:filters}catch{return {}}}
 function originalFilters(page,x){
  const f={};const put=(k,v)=>{if(v!==undefined&&v!==null&&v!==''&&(!Array.isArray(v)||v.length))f[k]=v};
@@ -176,8 +192,9 @@ function originalFilters(page,x){
  return f
 }
 function nativeEdit(page,key,x){
- const global=visibilityStates.get(visibilityKey('catalog-meta',visibilityKey('inventory',nativeCode(x)))),direct=visibilityStates.get(visibilityKey('catalog-meta',key)),edit=direct||(global?.category===page?global:null);if(!edit)return x;
- const f={...(global?.category===page?metadataFilters(global):{}),...(direct?.category===page?metadataFilters(direct):{})},copy={...x,bsDisplayName:edit.title||x.bsDisplayName,bsFilters:{...(x.bsFilters||{}),...f}};
+ const global=visibilityStates.get(visibilityKey('catalog-meta',visibilityKey('inventory',nativeCode(x)||x.codigoFijo||x.refs?.[0]||x.barcodes?.[0]||''))),direct=visibilityStates.get(visibilityKey('catalog-meta',key)),edit=global?.category===page&&(!direct||global.updated_at>direct.updated_at)?global:direct;if(!edit)return x;
+ const f={...(global?.category===page?metadataFilters(global):{}),...(direct?.category===page?metadataFilters(direct):{}),...metadataFilters(edit)},copy={...x,bsDisplayName:edit.title||x.bsDisplayName,bsFilters:{...(x.bsFilters||{}),...f}};
+ if(edit.title&&typeof x.nombre==='string'&&!['electricos/electricos.html','herramientas/index.html','pinceles/index.html'].includes(page))copy.nombre=htmlSafe(edit.title);
  const set=(k,prop,convert=v=>v)=>{if(Object.hasOwn(f,k))copy[prop]=convert(f[k])};
  if(page==='herramientas/index.html')set('herramienta','tipo');
  if(page==='electricos/electricos.html'){set('cat','categoria');set('complemento','complemento');set('conexion','conexion');set('tipo-lampara','tipoLampara');if(Object.hasOwn(f,'tipo-lampara'))copy.tiposLampara=[f['tipo-lampara']];set('watts','watts',v=>v==='sin-dato'?null:Number(v));set('rpm','rpm',v=>v==='sin-dato'?null:Number(v))}
@@ -243,7 +260,7 @@ function installStaticVisibility(){
  if(!categories.includes(page)||nativePages[page])return;
  const style=document.createElement('style');style.textContent='.bs-product-visibility-off{display:none!important}';document.head.append(style);
  let ready=false,pending=false;
- function apply(){pending=false;for(const card of document.querySelectorAll(staticSelector)){if(card.dataset.bsMediaId||card.closest('.bs-media-section'))continue;let k=card.dataset.bsVisibilityKey;if(!k){const entry=staticEntry(card,page,document.baseURI);if(!entry)continue;k=card.dataset.bsVisibilityKey=entry.item_key}if(ready){const edit=visibilityStates.get(visibilityKey('catalog-meta',k));if(edit?.category===page){const f=metadataFilters(edit);for(const key of ['ml','cat','tipo','forma','color','filtro','zona','uso'])if(Object.hasOwn(f,key)&&card.dataset[key]!==f[key])card.dataset[key]=f[key];}if(visibilityOff(k)){card.classList.add('bs-product-visibility-off');card.inert=true;card.setAttribute('aria-hidden','true')}}}}
+ function apply(){pending=false;for(const card of document.querySelectorAll(staticSelector)){if(card.dataset.bsMediaId||card.closest('.bs-media-section'))continue;let k=card.dataset.bsVisibilityKey;if(!k){const entry=staticEntry(card,page,document.baseURI);if(!entry)continue;k=card.dataset.bsVisibilityKey=entry.item_key}if(ready){const edit=visibilityStates.get(visibilityKey('catalog-meta',k))||visibilityStates.get(visibilityKey('catalog-meta',inventoryKey(card.dataset.codigoOdoo||card.dataset.codigo||card.dataset.ref)));if(edit?.category===page){const title=card.querySelector('h3,h2,h4');if(title&&edit.title&&title.childElementCount===0&&title.textContent!==edit.title)title.textContent=edit.title;const f=metadataFilters(edit);for(const key of ['ml','cat','tipo','forma','color','filtro','zona','uso'])if(Object.hasOwn(f,key)&&card.dataset[key]!==f[key])card.dataset[key]=f[key];}if(visibilityOff(k)){card.classList.add('bs-product-visibility-off');card.inert=true;card.setAttribute('aria-hidden','true')}}}}
  apply();visibilityLoad().then(()=>{ready=true;apply();const observer=new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(apply)}});observer.observe(document.body,{subtree:true,childList:true})}).catch(e=>console.warn('Visibilidad de fichas',e));
 }
 

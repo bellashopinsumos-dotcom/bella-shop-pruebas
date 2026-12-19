@@ -152,9 +152,22 @@ async function refresh(){published=await rows(null,await freshToken());renderExi
 const metaKey=x=>JSON.stringify(['catalog-meta',x.item_key]);
 const metaFor=x=>visMap.get(metaKey(x));
 function adminMeta(x){const m=metaFor(x);return m?{...x,title:m.title||x.title,category:m.category||x.category,filter_values:{...(x.filter_values||{}),...B.metadataFilters(m)}}:x}
+function originalTransfer(x,category,filters){
+ if(category===x.category)return;
+ if(x.global||x.parent||x.group||!x.image||!B.originalURL(x.image)||!categories.includes(category)||!categories.includes(x.category))throw Error('Para trasladar un producto elige su ficha individual con foto. Las cartas y grupos conservan su página.');
+ const aliases=entries.filter(([k,p])=>[k,p.codigo,p.referencia_interna,p.codigo_barras,p.codigo_original_odoo].some(v=>v&&norm(v)===norm(x.code)));
+ if(aliases.length!==1)throw Error('No se pudo identificar una referencia única en inventario. Se conservó la ficha original.');
+ const code=aliases[0][0];
+ if(published.some(r=>r.published&&!r.original_image&&r.code===code&&[category,x.category].includes(r.category)))throw Error('Esta referencia ya tiene una publicación. Edita esa publicación para evitar duplicados.');
+ if(category==='tips y press on/index.html'&&(!filters.tipo||(filters.tipo!=='pega-press'&&!filters.forma)))throw Error('Elige el tipo y la forma de las uñas.');
+ if(category==='electricos/electricos.html'&&!filters.cat)throw Error('Elige la categoría del equipo.');
+ const replacement=published.find(r=>r.published&&r.original_image&&B.originalURL(r.original_image)===B.originalURL(x.image));
+ return {from:x.category,code,image:x.image,photo:replacement?.image_path,pastel:replacement?.pastel??false,id:crypto.randomUUID()};
+}
 async function saveAdminMeta(x,title,category,filters){
+ const transfer=originalTransfer(x,category,filters);
  const key=metaKey(x);if(key.length>1000)throw Error('Identificador demasiado largo.');
- const saved=await request('/rest/v1/bs_catalog_visibility?on_conflict=item_key',{token:await freshToken(),method:'POST',body:{item_key:key,code:x.code,title,category,variant:JSON.stringify({filters,originalVariant:x.variant||''}),disabled:false,updated_at:new Date().toISOString()},headers:{Prefer:'resolution=merge-duplicates,return=representation'}});
+ const saved=await request('/rest/v1/bs_catalog_visibility?on_conflict=item_key',{token:await freshToken(),method:'POST',body:{item_key:key,code:x.code,title,category,variant:JSON.stringify({filters,originalVariant:x.variant||'',transfer}),disabled:false,updated_at:new Date().toISOString()},headers:{Prefer:'resolution=merge-duplicates,return=representation'}});
  if(!Array.isArray(saved)||saved.length!==1||saved[0].item_key!==key)throw Error('No se confirmó la edición.');
  visMap.set(key,saved[0]);
 }
@@ -186,12 +199,12 @@ function editCatalogItem(x,host){
  btn.onclick=()=>{if(visSaving||busy||host.querySelector('[data-edit-publication]'))return;
  const editor=el('div','publication-editor');editor.dataset.editPublication=x.item_key;
  const current=adminMeta(x),name=input(current.title,'Nombre del producto');name.maxLength=160;
- const groupRows=published.filter(r=>B.mediaGroupKey(r)===x.item_key),isMediaGroup=groupRows.length>0;let cat=current.category;field(editor,isMediaGroup?'Nombre de la carta o grupo':'Nombre en el administrador',name);
+ const groupRows=published.filter(r=>B.mediaGroupKey(r)===x.item_key),isMediaGroup=groupRows.length>0;let cat=current.category;field(editor,isMediaGroup?'Nombre de la carta o grupo':'Nombre del producto',name);
  const select=el('select');for(const p of [...new Set(['inventario-completo',...categories])].sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b),'es'))){const o=el('option','',categoryLabel(p));o.value=p;select.append(o)}select.value=cat;select.disabled=isMediaGroup;field(editor,'Categoría del producto',select);const filterHost=el('div','multi-line');editor.append(filterHost);const baseFilters=isMediaGroup?(groupRows[0].filter_values||{}):(x.filter_values||{});const filterEdit=makeFilterEditor(filterHost,cat,baseFilters,B.metadataFilters(metaFor(x)));select.onchange=()=>filterEdit.load(select.value,select.value===x.category?baseFilters:{},select.value===current.category?B.metadataFilters(metaFor(x)):{});
- editor.append(el('small','',isMediaGroup?'Los filtros del grupo se guardan sin separar sus referencias. La categoría queda fija.':'Código fijo: '+x.code+' · Precio, cantidad y referencia no se modifican. Cambiar la página de una ficha original no la traslada automáticamente.'));
+ editor.append(el('small','',isMediaGroup?'Los filtros del grupo se guardan sin separar sus referencias. La categoría queda fija.':'Código fijo: '+x.code+' · Precio, cantidad y referencia no se modifican. Para cambiar de página, edita la ficha individual con foto. En Tips y Press On elige Tipo y Forma para cambiar de sección.'));
  const line=el('div','controls'),save=el('button','bs-button','Guardar cambios'),cancel=el('button','','Cancelar'),note=el('small');save.type=cancel.type='button';cancel.onclick=()=>editor.remove();
  save.onclick=async()=>{if(visSaving||busy)return;const title=name.value.trim();if(!title||!select.value||!filterEdit.ready){note.textContent='Completa nombre y categoría y espera a que carguen los filtros.';return}if(filterEdit.issue){note.textContent=filterEdit.issue;return}visSaving=true;save.disabled=cancel.disabled=true;
- try{await saveAdminMeta(x,title,select.value,filterEdit.values);visStatus('Datos del administrador guardados. Inventario intacto.');visSaving=false;renderVisibility()}catch(e){note.textContent=e.message;note.classList.add('error');save.disabled=cancel.disabled=false}finally{visSaving=false}};
+ try{await saveAdminMeta(x,title,select.value,filterEdit.values);visStatus('Cambios guardados. Recarga el catálogo para verlos. Inventario intacto.');visSaving=false;renderVisibility()}catch(e){note.textContent=e.message;note.classList.add('error');save.disabled=cancel.disabled=false}finally{visSaving=false}};
  line.append(save,cancel);editor.append(line,note);host.append(editor);name.focus();
  };return btn;
 }
@@ -241,6 +254,8 @@ function renderVisibility(){
 async function loadVisibility(){
  const generation=++visGeneration;visPage=0;visLoaded=false;visStatus('Cargando productos y estados…');$('visibilityList').replaceChildren();
  try{const selected=$('visibilityCategory').value,core=['herramientas/index.html','electricos/electricos.html','pinceles/index.html','tips y press on/index.html','removedores/removedores.html'],pages=selected&&categories.includes(selected)?[selected]:core;const [states,results]=await Promise.all([freshToken().then(t=>B.visibilityLoad(t,true)),Promise.allSettled(pages.map(p=>B.nativeCatalog(p)))]);if(generation!==visGeneration||!token)return;
+ const origins=new Set();for(const m of states.values()){if(selected&&m.category!==selected)continue;try{const from=JSON.parse(m.variant).transfer?.from;if(categories.includes(from)&&!pages.includes(from))origins.add(from)}catch{}}
+ if(origins.size){pages.push(...origins);results.push(...await Promise.allSettled([...origins].map(p=>B.nativeCatalog(p))));if(generation!==visGeneration||!token)return}
  visMap=states;visPages=new Set(pages.filter((p,i)=>results[i].status==='fulfilled'));const native=results.flatMap(r=>r.status==='fulfilled'?r.value:[]),mediaRows=[...new Map([...published.map(B.mediaEntry),...B.mediaVisibilityEntries(published)].map(x=>[x.item_key,x])).values()],wholeInventory=B.inventoryVisibilityEntries(inv,[...native,...mediaRows]),byKey=new Map([...native,...mediaRows,...wholeInventory].map(x=>[x.item_key,x]));for(const r of states.values())if(r.disabled&&!byKey.has(r.item_key))byKey.set(r.item_key,{...r,image:'',type:'Registro guardado',parent:'',group:false});
  visItems=[...byKey.values()].sort((a,b)=>categoryLabel(a.category).localeCompare(categoryLabel(b.category),'es')||a.title.localeCompare(b.title,'es')||Number(b.group)-Number(a.group)||a.variant.localeCompare(b.variant,'es'));visLoaded=true;
  const select=$('visibilityCategory'),prev=select.value;select.replaceChildren();const all=el('option','','Todas las categorías');all.value='';select.append(all);for(const p of [...new Set([...categories,...visItems.map(x=>adminMeta(x).category)])].sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b),'es'))){const o=el('option','',categoryLabel(p));o.value=p;select.append(o)}select.value=prev;
