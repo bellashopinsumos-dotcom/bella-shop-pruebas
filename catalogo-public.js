@@ -255,7 +255,7 @@ function activeFilters(){
   for(const k of ['ml','cat','tipo','forma','color','filtro','zona','uso','complemento','herramienta'])if(b.dataset[k]&&!/^(todos?|todas?|all|menor|mayor)$/i.test(b.dataset[k])&&!(k==='forma'&&b.dataset[k]==='color'))active[k]=b.dataset[k];
   const m=b.getAttribute('onclick')?.match(/filtrarProductos\(['"]([^'"]+)['"]/);if(m&&!/^(todos?|todas?)$/i.test(m[1]))active.cat=m[1];
  }
- for(const key of ['conexion','rpm','watts','tipo-lampara']){const select=document.getElementById(key);if(select?.getClientRects().length&&select.value&&!B.allFilter(select.value))active[key]=select.value}
+ for(const key of ['conexion','rpm','watts','tipo-lampara']){const select=document.getElementById(key);if(select&&(select.getClientRects().length||(page==='electricos/electricos.html'&&key==='tipo-lampara'&&select.dataset.bsInternalFilter==='true'))&&select.value&&!B.allFilter(select.value))active[key]=select.value}
  return active;
 }
 const filterMatch=(r,filters)=>Object.entries(filters).every(([k,v])=>{const value=r.filter_values?.[k]??(page==='spa.html'&&k==='tipo'?B.spaType((r.filter_values?.multi_name||'')+' '+r.title+' '+(inv[r.code]?.nombre||'')):undefined);if(page==='spa.html'&&k==='tipo'&&v==='exfoliantes'&&(value==='sal'||Array.isArray(value)&&value.includes('sal')))return true;return Array.isArray(value)?value.map(String).includes(v):String(value??'')===v});
