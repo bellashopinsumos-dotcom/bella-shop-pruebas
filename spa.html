@@ -7,9 +7,39 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fffdfd;color:#392a32;font-family:Arial,Helvetica,sans-serif}header{background:#fffdfd;padding:10px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #f2dce4;position:sticky;top:0;z-index:1000}.logo img{display:block;width:195px;height:68px;object-fit:contain}.acciones{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:40px;padding:10px 15px;border:1px solid #efc7d4;color:#d94a79;background:#fff;font-size:12px;font-weight:800;text-decoration:none}.pedido{background:#e65385;color:#fff;border-color:#e65385}.hero{position:relative;overflow:hidden;text-align:center;padding:52px 20px 48px;background:radial-gradient(circle at 12% 18%,#f9dbe688,transparent 28%),radial-gradient(circle at 90% 70%,#f7dce88a,transparent 26%),linear-gradient(135deg,#fff5f8,#fffdfd 50%,#fbe9ef);border-bottom:1px solid #f2dce4}.hero h1{font:500 clamp(34px,5vw,52px)/1.15 Georgia,serif;margin:0 0 12px}.hero p{color:#765d65;line-height:1.65;margin:0 auto;max-width:640px}.contenido{max-width:1220px;margin:0 auto;padding:36px 5% 68px;min-height:260px}.bs-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}.bs-empty-placeholder{text-align:center;padding:38px 16px;color:#856575;border:1px dashed #edceda;border-radius:18px;grid-column:1/-1;background:#fff8fa;margin:0}.bs-empty-placeholder[hidden]{display:none!important}footer{padding:22px 5%;background:#fff1f5;color:#84606e;text-align:center;border-top:1px solid #f1dae3;font-size:13px}a:focus-visible,button:focus-visible{outline:2px solid #a94f74;outline-offset:3px}@media(max-width:900px){.bs-media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){header{padding:8px 4%}.logo img{width:120px;height:52px}.btn{font-size:10px;min-height:38px;padding:9px 10px}.acciones{gap:5px}.hero{padding:35px 18px}.contenido{padding:24px 4% 45px}.bs-media-grid{grid-template-columns:minmax(0,1fr);gap:14px}}
 .spa-filtros{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;align-items:center}.spa-filtros button{font:700 13px Arial,sans-serif;padding:11px 17px;border-radius:30px;border:1px solid #efc7d4;background:#fff;color:#a65372;cursor:pointer;min-height:42px}.spa-filtros button[aria-pressed=true]{background:#d94a79;border-color:#d94a79;color:white}.spa-filtros button:hover:not([aria-pressed=true]){background:#fff1f5}@media(max-width:560px){.spa-filtros{gap:7px;margin-bottom:18px}.spa-filtros button{font-size:12px;padding:9px 13px;min-height:40px}}
+
+/* Uniform SPA cards on desktop; preserve the existing stacked mobile layout. */
+#gridProductos .bs-spa-presentation{font-size:13px;color:#795c69;font-weight:700}
+#gridProductos .bs-spa-option-label{font-weight:700;color:#624b55}
+#gridProductos .bs-spa-tones{max-height:none;overflow:visible;padding:2px 0}
+#gridProductos .bs-spa-tone{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:38px;padding:7px 11px;line-height:1.2;text-align:center}
+#gridProductos .bs-spa-tone:disabled{opacity:1;border-style:dashed;background:#faf5f7;color:#8e7b83;cursor:not-allowed}
+#gridProductos .bs-spa-tone:disabled .bs-spa-tone-name{text-decoration:line-through}
+#gridProductos .bs-spa-tone-status{font-size:10px;font-weight:600;color:#96717f}
+#gridProductos .bs-spa-purchase{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+#gridProductos .bs-spa-purchase .bs-ref[role=status]:empty{display:none}
+#gridProductos .bs-spa-purchase .bs-price{font-size:21px}
+#gridProductos .bs-spa-chart .bs-chart-zoom{align-self:flex-start;font-size:12px;padding:6px 10px}
+#gridProductos .bs-spa-chart .bs-qty{flex:none}
+@media(min-width:701px){
+ .contenido{max-width:1400px;padding-inline:clamp(24px,4vw,60px)}
+ #gridProductos{gap:22px;align-items:stretch}
+ #gridProductos>.bs-media-card{grid-column:auto;display:flex;flex-direction:column;align-items:stretch;border-radius:20px;box-shadow:0 7px 24px #7b3c5410;height:100%}
+ #gridProductos .bs-photo,#gridProductos .bs-chart-photo{flex:none;width:100%;aspect-ratio:4/3;border-radius:0}
+ #gridProductos .bs-info{flex:1;padding:18px;gap:9px;min-width:0}
+ #gridProductos .bs-name{font-size:19px;line-height:1.28;overflow-wrap:anywhere}
+ #gridProductos .bs-info>.bs-action{margin-top:auto}
+ #gridProductos .bs-action{display:flex;flex-wrap:nowrap;gap:7px}
+ #gridProductos .bs-action .bs-button{flex:1;min-width:0;padding-inline:10px;line-height:1.25}
+ #gridProductos .bs-spa-chart .bs-info{display:flex}
+ #gridProductos .bs-qty button{width:28px}
+ #gridProductos [data-bs-integrated=true] .bs-qty input{width:30px}
+}
+@media(min-width:701px) and (max-width:900px){#gridProductos{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(min-width:901px){#gridProductos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body><header><a class="logo" href="index.html"><img src="imagenes/Logo%20Bellashop%20png.png" alt="Bella Shop"></a><nav class="acciones" aria-label="Navegación"><a class="btn" href="index.html#categorias">‹ CATEGORÍAS</a><a class="btn pedido" href="carrito.html">MI PEDIDO</a></nav></header>
 <section class="hero"><h1>SPA</h1><p>Productos para el cuidado y bienestar.</p></section>
 <main class="contenido"><div id="spaFiltros" class="spa-filtros" role="group" aria-label="Filtrar productos de Spa"><button type="button" data-tipo="todos" aria-pressed="true">Todos</button><button type="button" data-tipo="bombas" aria-pressed="false">Bombas</button><button type="button" data-tipo="jelly" aria-pressed="false">Jelly Spa</button><button type="button" data-tipo="hidratantes" aria-pressed="false">Hidratantes</button><button type="button" data-tipo="exfoliantes" aria-pressed="false">Exfoliantes</button><button type="button" data-tipo="aceites" aria-pressed="false">Aceites</button><button type="button" data-tipo="talco-espuma" aria-pressed="false">Talco y espuma</button></div><div id="gridProductos" class="bs-media-grid"><p class="bs-empty-placeholder" data-bs-category-empty role="status">Consultando productos…</p><noscript>Activa JavaScript para consultar el catálogo.</noscript></div></main>
 <footer>Bella Shop · Popayán, Cauca</footer>
-<script>(()=>{const host=document.getElementById('spaFiltros'),buttons=[...host.querySelectorAll('button')];function select(value){const selected=buttons.find(b=>b.dataset.tipo===value)||buttons[0];for(const b of buttons)b.setAttribute('aria-pressed',String(b===selected));}const initial=new URLSearchParams(location.search).get('tipo');select(initial==='sal'?'exfoliantes':initial);host.addEventListener('click',e=>{const b=e.target.closest('button[data-tipo]');if(b&&host.contains(b))select(b.dataset.tipo);});})();</script><script src="catalogo-common.js?v=spa-20261229-2"></script><script src="catalogo-public.js?v=spa-20261229-2"></script></body></html>
+<script>(()=>{const host=document.getElementById('spaFiltros'),buttons=[...host.querySelectorAll('button')];function select(value){const selected=buttons.find(b=>b.dataset.tipo===value)||buttons[0];for(const b of buttons)b.setAttribute('aria-pressed',String(b===selected));}const initial=new URLSearchParams(location.search).get('tipo');select(initial==='sal'?'exfoliantes':initial);host.addEventListener('click',e=>{const b=e.target.closest('button[data-tipo]');if(b&&host.contains(b))select(b.dataset.tipo);});})();</script><script src="catalogo-common.js?v=spa-20261229-2"></script><script src="catalogo-public.js?v=spa-20261229-3"></script></body></html>
