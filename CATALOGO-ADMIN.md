@@ -9,3 +9,5 @@
 
 - 73 rutas de catálogo conectadas y página de nuevos productos desde inicio.
 - Si una petición de publicación termina de forma incierta, la imagen subida se conserva para no romper una posible publicación; revisar archivos huérfanos periódicamente.
+
+- Categorías habilitadas desde el inicio y administración: SPA, Pestañas, Cejas, Decoración, Limas, Depilación, Varios y Promociones. Cada una tiene su página de productos, estado de mantenimiento independiente y carga de fotos desde el administrador. No se cargan productos ni descuentos automáticamente: usan referencias y precios del inventario real.

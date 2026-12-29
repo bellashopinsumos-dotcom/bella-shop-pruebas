@@ -15,14 +15,22 @@
 'base-rubber-transparente.html':'Base Rubber · Transparente',
 'base-coat.html':'Base Coat',
 'top-coat.html':'Top Coat',
-'top-matte.html':'Top Matte'
+'top-matte.html':'Top Matte',
+"spa.html":"SPA",
+"pestanas.html":"Pestañas",
+"cejas.html":"Cejas",
+"decoracion.html":"Decoración",
+"limas.html":"Limas",
+"depilacion.html":"Depilación",
+"varios.html":"Varios",
+"promociones.html":"Promociones"
 };
 const brands=[['munabb7ml','Muna BB 7 ml'],['muna12ml','Muna 12 ml'],['chics-fashion','Chic’s Fashion'],['queenigth','Queenigth'],['queenight','Queenigth'],['canm','CANM'],['cloe','Cloe'],['latin','Latin'],['muna','Muna'],['ilu','ILU'],['masglo','Masglo'],['brescia','Brescia']];
 function categoryLabel(p){if(p==='inventario-completo')return 'Otros productos del inventario';if(categoryNames[p])return categoryNames[p];const b=brands.find(([k])=>p.includes(k));if(!b)return label(p);let raw=p.replace(/\.html$/,'').replace(/\/index$/,'').replace(b[0],'').replace(/^[-/]+|[-/]+$/g,'').replace(/-/g,' ').replace(/\//g,' · ').trim();if(p.startsWith('esmaltes-ilu/'))raw=raw.replace(/^esmaltes\s*·?\s*/,'');raw=raw.replace(/traslucidas/g,'traslúcidas').replace(/\bbase\b/g,'base');return b[1]+' · '+(raw?raw.charAt(0).toUpperCase()+raw.slice(1):'Esmaltes')}
 const catNorm=v=>norm(v).replace(/\bQUEENIGHT\b/g,'QUEENIGTH').replace(/\bCAM\b|\bCAN\b/g,'CANM').replace(/[^A-Z0-9]+/g,' ').trim();
 const catMatches=q=>{const tokens=catNorm(q).split(' ').filter(Boolean);return categories.filter(p=>{const hay=catNorm(categoryLabel(p)+' '+p);return tokens.every(t=>hay.includes(t))}).sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b),'es'))};
 function fillCats(s,q='',selected=''){const hits=catMatches(q);s.replaceChildren();const empty=el('option','',hits.length?'Selecciona una categoría…':'No se encontraron categorías');empty.value='';s.append(empty);if(selected&&!hits.includes(selected)&&categories.includes(selected)){const keep=el('option','',categoryLabel(selected)+' (seleccionada)');keep.value=selected;s.append(keep)}for(const p of hits){const o=el('option','',categoryLabel(p));o.value=p;s.append(o)}s.value=categories.includes(selected)?selected:'';return hits.length}
-const category=$('category'),categorySearch=$('categorySearch');function filterMain(){const n=fillCats(category,categorySearch.value,category.value);$('categoryCount').textContent=n+' categorías encontradas'}filterMain();categorySearch.oninput=filterMain;category.onchange=()=>{if(busy)return;for(const x of queue)if(!x.done&&!x.replaceConfirmed&&!x.multi){if(x.category!==category.value){x.filter_values={};x.original_image='';x.lookupChoice='';x.replaceConfirmed=false;}x.category=category.value}renderQueue()};for(const name of ['CANM','Muna','Latin','Cloe','Queenigth','Chic’s Fashion','ILU','Herramientas','Eléctricos','Polygel','Polvos acrílicos','Tips y Press On','Todas']){const btn=el('button','',name);btn.type='button';btn.onclick=()=>{if(busy)return;categorySearch.value=name==='Todas'?'':name;filterMain();category.focus()};$('categoryQuick').append(btn)}
+const category=$('category'),categorySearch=$('categorySearch');function filterMain(){const n=fillCats(category,categorySearch.value,category.value);$('categoryCount').textContent=n+' categorías encontradas'}filterMain();categorySearch.oninput=filterMain;category.onchange=()=>{if(busy)return;for(const x of queue)if(!x.done&&!x.replaceConfirmed&&!x.multi){if(x.category!==category.value){x.filter_values={};x.original_image='';x.lookupChoice='';x.replaceConfirmed=false;}x.category=category.value}renderQueue()};for(const name of ['CANM','Muna','Latin','Cloe','Queenigth','Chic’s Fashion','ILU','Herramientas','Eléctricos','Polygel','Polvos acrílicos','Tips y Press On',"SPA","Pestañas","Cejas","Decoración","Limas","Depilación","Varios","Promociones",'Todas']){const btn=el('button','',name);btn.type='button';btn.onclick=()=>{if(busy)return;categorySearch.value=name==='Todas'?'':name;filterMain();category.focus()};$('categoryQuick').append(btn)}
 function categoryPicker(current,change){const box=el('div','category-control'),q=input('','Buscar categoría o marca'),s=el('select');q.type='search';q.setAttribute('aria-label','Filtrar categorías de esta foto');fillCats(s,'',current);q.oninput=()=>fillCats(s,q.value,s.value);s.onchange=()=>change(s.value);box.append(q,s);return box}
 const sessionKey='bellashop.catalogo.session.v1';let session=null,refreshing=null,restoreRunning=false;
 function readSession(){try{const s=JSON.parse(localStorage.getItem(sessionKey)||'null');return s&&typeof s.access_token==='string'&&typeof s.refresh_token==='string'&&Number.isFinite(s.expires_at)&&s.user_id===B.admin?s:null}catch{return null}}
