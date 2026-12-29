@@ -206,7 +206,7 @@ function activeFilters(){
  for(const key of ['conexion','rpm','watts','tipo-lampara']){const select=document.getElementById(key);if(select?.getClientRects().length&&select.value&&!B.allFilter(select.value))active[key]=select.value}
  return active;
 }
-const filterMatch=(r,filters)=>Object.entries(filters).every(([k,v])=>{const value=r.filter_values?.[k]??(page==='spa.html'&&k==='tipo'?B.spaType((r.filter_values?.multi_name||'')+' '+r.title+' '+(inv[r.code]?.nombre||'')):undefined);return Array.isArray(value)?value.map(String).includes(v):String(value??'')===v});
+const filterMatch=(r,filters)=>Object.entries(filters).every(([k,v])=>{const value=r.filter_values?.[k]??(page==='spa.html'&&k==='tipo'?B.spaType((r.filter_values?.multi_name||'')+' '+r.title+' '+(inv[r.code]?.nombre||'')):undefined);if(page==='spa.html'&&k==='tipo'&&v==='exfoliantes'&&(value==='sal'||Array.isArray(value)&&value.includes('sal')))return true;return Array.isArray(value)?value.map(String).includes(v):String(value??'')===v});
 const groups=new Map();for(const r of chartRows){const k=r.category+'|'+r.filter_values.multi_group;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
 const publications=[...added.map(r=>({rows:[r],make:()=>card(r)})),...[...groups.values()].map(rows=>({rows,make:()=>chartCard(rows)}))];
 const knownNodes=new Map();
