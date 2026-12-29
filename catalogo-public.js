@@ -206,7 +206,7 @@ function activeFilters(){
  for(const key of ['conexion','rpm','watts','tipo-lampara']){const select=document.getElementById(key);if(select?.getClientRects().length&&select.value&&!B.allFilter(select.value))active[key]=select.value}
  return active;
 }
-const filterMatch=(r,filters)=>Object.entries(filters).every(([k,v])=>{const value=r.filter_values?.[k];return Array.isArray(value)?value.map(String).includes(v):String(value??'')===v});
+const filterMatch=(r,filters)=>Object.entries(filters).every(([k,v])=>{const value=r.filter_values?.[k]??(page==='spa.html'&&k==='tipo'?B.spaType((r.filter_values?.multi_name||'')+' '+r.title+' '+(inv[r.code]?.nombre||'')):undefined);return Array.isArray(value)?value.map(String).includes(v):String(value??'')===v});
 const groups=new Map();for(const r of chartRows){const k=r.category+'|'+r.filter_values.multi_group;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
 const publications=[...added.map(r=>({rows:[r],make:()=>card(r)})),...[...groups.values()].map(rows=>({rows,make:()=>chartCard(rows)}))];
 const knownNodes=new Map();
@@ -232,6 +232,7 @@ function renderIntegrated(){
   // Remove an old "empty" notice while an integrated card is visible.
   if(visible)for(const n of host.children)if(n!==node&&n.matches('.vacio,.bs-empty-placeholder,.sin-productos'))n.hidden=true;
  }
+ if(page==='spa.html'&&categoryEmpty){const visible=[...knownNodes.values()].some(n=>!n.hidden&&n.isConnected);categoryEmpty.hidden=visible;const message=Object.keys(filter).length?'No hay productos publicados para este filtro.':'Aún no hay productos publicados en esta categoría.';if(categoryEmpty.textContent!==message)categoryEmpty.textContent=message;}
 }
 if(nativeGrid){renderNative();return}
  if(page==='catalogo-nuevo.html'){search.value=new URLSearchParams(location.search).get('bsq')||'';search.oninput=renderIntegrated;renderIntegrated();if(location.hash==='#bs-media')section.scrollIntoView({block:'start'});return}
