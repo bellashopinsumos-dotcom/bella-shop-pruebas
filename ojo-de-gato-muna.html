@@ -637,6 +637,7 @@
       }
     }
   </style>
+<style>.producto-card[hidden], #ojo-gato-vacio[hidden]{display:none!important}</style>
 </head>
 
 <body>
@@ -682,7 +683,7 @@
 
       <img src="imagenes/logo muna.png" alt="Logo Muna" class="logo-muna-hero">
 
-      <h1>Ojo de Gato Muna</h1>
+      <h1>Ojo de Gato Muna Grande</h1>
 
       <p>
         Dale un efecto magnético y brillante a tus diseños con Ojo de Gato Muna. ✨
@@ -702,7 +703,7 @@
       </div>
 
       <div class="productos-grid">
-        <article class="producto-card" data-ref="01" data-codigo-odoo="MUNA926-01">
+        <article class="producto-card" data-ref="01" data-codigo-odoo="MUNA926-01" hidden>
           <div class="producto-imagen-wrap">
             <span class="estado-producto estado-disponible">DISPONIBLE</span>
 
@@ -756,6 +757,8 @@
           </div>
         </article>
       </div>
+
+      <p id="ojo-gato-vacio" class="nota" role="status">Pronto podrás ver aquí los tonos disponibles.</p>
 
       <p class="nota">
         La disponibilidad se consulta automáticamente desde el inventario de Bella Shop.
@@ -1058,7 +1061,19 @@
     document.getElementById("cantidad-01").addEventListener("input", actualizarTotal);
     document.getElementById("cantidad-01").addEventListener("change", actualizarTotal);
 
-    cargarInventario();
+    const gridOjoGato = document.querySelector(".productos-grid");
+    const avisoOjoGato = document.getElementById("ojo-gato-vacio");
+    const tarjetaOriginal = gridOjoGato.querySelector(".producto-card");
+    function actualizarAvisoOjoGato() {
+      const visible = [...gridOjoGato.children].some(t => t.matches("article") && !t.hidden && !t.inert && !t.classList.contains("bs-inventory-hidden") && !t.classList.contains("bs-product-visibility-off"));
+      if (avisoOjoGato.hidden !== visible) avisoOjoGato.hidden = visible;
+    }
+    new MutationObserver(actualizarAvisoOjoGato).observe(gridOjoGato, {childList:true, subtree:true, attributes:true, attributeFilter:["hidden","class","inert"]});
+    cargarInventario().then(() => {
+      tarjetaOriginal.hidden = !inventarioListo || obtenerStock() <= 0;
+      actualizarAvisoOjoGato();
+    });
+    actualizarAvisoOjoGato();
   </script>
 
 <script defer src="catalogo-common.js?v=integracion-20261218-1"></script>
