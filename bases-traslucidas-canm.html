@@ -1952,6 +1952,7 @@
       organizarBases();
     }));
 
+    const mlIndice = new URLSearchParams(location.search).get('ml');if(mlIndice)botonesPresentacion.find(b=>b.dataset.ml===mlIndice)?.click();
     const inventarioBasesPromesa = cargarInventario().then(organizarBases);
     /* Los productos publicados en el administrador usan la misma tarjeta y funciones del catálogo. */
     window.BellaCatalogIntegrate = async (rows, B) => {

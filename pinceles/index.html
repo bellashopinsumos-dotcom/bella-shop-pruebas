@@ -146,6 +146,7 @@ let consultaInicial=new URLSearchParams(location.search).get('q')||'';
 function filtrar(){let n=0;document.querySelectorAll('.producto').forEach(x=>{const m=(!consultaInicial||String(x.dataset.ref).toUpperCase()===consultaInicial.toUpperCase())&&(filtroActual==='todos'||String(x.dataset.categorias||x.dataset.categoria||'').split(/\s+/).includes(filtroActual));x.classList.toggle('oculto',!m);if(m)n++});sinResultados.style.display=n?'none':'block'}
 function render(){contenedor.innerHTML='';const ordenado=CATALOGO.map((cfg,i)=>{const stockRef=cfg.lookupRef||cfg.ref,p=buscar(stockRef),stock=stockDisponible(p,stockRef);return{cfg,i,agotado:!!p&&stock<=0}}).sort((a,b)=>Number(a.agotado)-Number(b.agotado)||a.i-b.i).map(x=>x.cfg);ordenado.forEach(card);carruseles();filtrar()}
 document.querySelectorAll('.filtro').forEach(b=>b.onclick=()=>{consultaInicial='';document.querySelectorAll('.filtro').forEach(x=>x.classList.remove('activo'));b.classList.add('activo');filtroActual=b.dataset.filtro;filtrar()});
+const filtroIndice=new URLSearchParams(location.search).get('filtro');if(filtroIndice)[...document.querySelectorAll('.filtro')].find(b=>b.dataset.filtro===filtroIndice)?.click();
 fetch('../inventario.json?actualizacion='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{inventario=d.productos||d||{};return cargarVisibilidadPinceles().then(render)}).catch(()=>render());
 </script>
 <script defer src="../catalogo-common.js?v=integracion-20261218-1"></script>

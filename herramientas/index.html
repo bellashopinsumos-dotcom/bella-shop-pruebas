@@ -1736,7 +1736,7 @@ function crearGruposRapidos(disponibles){
  const contenedor=$('gruposRapidos'),fragmento=document.createDocumentFragment();
  for(const g of GRUPOS_HERRAMIENTAS){
    const total=g.tipos?disponibles.filter(p=>g.tipos.includes(p.tipo)).length:disponibles.length;
-   if(g.tipos&&!total)continue;
+   if(g.tipos&&!total&&g.id!==grupoActivo)continue;
    const boton=elemento('button','grupo-rapido');
    boton.type='button';
    boton.setAttribute('aria-pressed',g.id===grupoActivo?'true':'false');
@@ -1754,7 +1754,7 @@ function crearFiltros(){
  const selector=$('filtroTipo'),disponibles=inventarioCargado?herramientasDisponibles():[];
  const enGrupo=disponibles.filter(coincideGrupo);
  const tipos=['Todas',...ORDEN_FILTROS.filter(tipo=>enGrupo.some(x=>x.tipo===tipo))];
- if(!tipos.includes(filtro))filtro='Todas';
+ if(!tipos.includes(filtro)){if(ORDEN_FILTROS.includes(filtro))tipos.push(filtro);else filtro='Todas';}
  selector.replaceChildren();
  for(const tipo of tipos){
    const opcion=document.createElement('option');
@@ -1835,7 +1835,9 @@ async function obtenerInventarioActual(){
  throw new Error('Ninguna fuente de inventario está disponible');
 }
 async function iniciar(){
- const consulta=new URLSearchParams(location.search).get('q');
+ const indice=new URLSearchParams(location.search),consulta=indice.get('q'),grupo=indice.get('grupo'),tipo=indice.get('herramienta');
+ if(GRUPOS_HERRAMIENTAS.some(g=>g.id===grupo))grupoActivo=grupo;
+ if(ORDEN_FILTROS.includes(tipo)){filtro=tipo;const grupoTipo=GRUPOS_HERRAMIENTAS.find(g=>g.tipos?.includes(tipo));if(grupoTipo)grupoActivo=grupoTipo.id;}
  if(consulta){busqueda=consulta;$('busqueda').value=consulta;}
  actualizarCarrito();crearFiltros();mostrar();
  try{

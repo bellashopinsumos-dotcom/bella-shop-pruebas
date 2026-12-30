@@ -79,7 +79,12 @@ document.querySelectorAll('#filtroColor .filtro').forEach(b=>b.addEventListener(
   render();
 }));
 }
-async function cargar(){updateCartCount();activarFiltros();try{const r=await fetch('../inventario.json',{cache:'no-store'}),d=await r.json(),base=d.productos||d;inventarioPorCodigo=Array.isArray(base)?{}:base||{};inventario=Array.isArray(base)?base:Object.values(base||{})}catch(e){inventario=[]}try{for(let i=0;!window.BellaCatalog&&i<100;i++)await new Promise(r=>setTimeout(r,50));const B=window.BellaCatalog;if(B){await B.visibilityLoad();PRODUCTOS.splice(0,PRODUCTOS.length,...B.filterTips(PRODUCTOS))}}catch(e){console.warn('Visibilidad',e)}render()}const cargaTips=cargar();
+async function cargar(){updateCartCount();activarFiltros();try{const r=await fetch('../inventario.json',{cache:'no-store'}),d=await r.json(),base=d.productos||d;inventarioPorCodigo=Array.isArray(base)?{}:base||{};inventario=Array.isArray(base)?base:Object.values(base||{})}catch(e){inventario=[]}try{for(let i=0;!window.BellaCatalog&&i<100;i++)await new Promise(r=>setTimeout(r,50));const B=window.BellaCatalog;if(B){await B.visibilityLoad();PRODUCTOS.splice(0,PRODUCTOS.length,...B.filterTips(PRODUCTOS))}}catch(e){console.warn('Visibilidad',e)}
+ const desdeIndice=new URLSearchParams(location.search);
+ const buscarBoton=(selector,key,value)=>[...document.querySelectorAll(selector)].find(b=>b.dataset[key]===value);
+ const tipoInicial=desdeIndice.get('tipo'),formaInicial=desdeIndice.get('forma'),colorInicial=desdeIndice.get('color');
+ const tipoBoton=buscarBoton('#filtroTipo .filtro','tipo',tipoInicial);if(tipoBoton){tipoBoton.click();const selector=tipoInicial==='press'?'#filtroPress .filtro':tipoInicial==='tips'?'#filtroTips .filtro':'';if(selector)buscarBoton(selector,'forma',formaInicial)?.click();if(tipoInicial==='press'&&formaInicial==='color')buscarBoton('#filtroColor .filtro','color',colorInicial)?.click();}
+ render()}const cargaTips=cargar();
 </script><script defer src="../catalogo-common.js?v=edicion-20261219-1"></script>
 <script>
 window.BellaCatalogIntegrate=async function(rows,B){

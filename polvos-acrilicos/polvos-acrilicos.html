@@ -159,10 +159,13 @@ function tarjeta(id,titulo,vs,cart,nota='',foto=null){
  const estado=!v?'Elige una opción para continuar':s<=0?'Ya tienes todas las unidades en tu carrito':p===null?'Precio no disponible':s+(v.compartido?' unidades en total':s===1?' unidad disponible':' unidades disponibles');
  return '<article class="acri-card">'+fotoHtml(foto||v||vs[0],titulo)+'<div class="acri-info" id="var-'+esc(v?.id||id)+'"><h4 class="acri-name">'+esc(titulo)+'</h4>'+chips+(v&&v.detalle?'<div class="acri-detail">'+esc(v.detalle)+'</div>':'')+'<div class="acri-price">'+(p!==null?money(p):v?'—':'Selecciona una opción')+'</div><div class="acri-stock '+(!ok?'no':'')+'">'+esc(estado)+'</div>'+(nota?'<div class="stock-compartido">'+esc(nota)+'</div>':'')+'<div class="compra-variante">'+controles+'</div></div></article>';
 }
+const marcasIndice={latin:'Latin Nails',cloe:'Cloe',american:'American Nails',canm:'CANM',muna:'Muna',otros:'Otras marcas'};
+let marcaIndice=new URLSearchParams(location.search).get('marca')||'';if(!Object.hasOwn(marcasIndice,marcaIndice))marcaIndice='';
 function render(){
- const cart=carritoActual(),select=$('acriMarca'),brand=select.value,query=normal($('acriBuscar').value).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const cart=carritoActual(),select=$('acriMarca'),brand=marcaIndice||select.value,query=normal($('acriBuscar').value).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const available=gruposVista.filter(g=>g.vs.some(v=>stockReal(v)>0));
  const brands=[['','Todas las marcas'],...available.map(g=>[g.id,g.id==='otros'?'Otras marcas':g.id==='american'?'American Nails':g.id==='latin'?'Latin Nails':g.id.toUpperCase()])];
+ if(brand&&Object.hasOwn(marcasIndice,brand)&&!brands.some(x=>x[0]===brand))brands.push([brand,marcasIndice[brand]]);
  select.innerHTML=brands.map(([id,name])=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('');select.value=brands.some(x=>x[0]===brand)?brand:'';
  const match=(g,v)=>normal([g.nombre,v.nombre,v.etiqueta,v.ref,v.codigo,v.detalle,v.cardName].join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(query);
  $('acrilicos').innerHTML=available.filter(g=>!select.value||select.value===g.id).map(g=>{
@@ -199,7 +202,7 @@ document.addEventListener('click',e=>{
  v.cantidad=Math.max(1,Math.min(s,v.cantidad+(b.dataset.a==='mas'?1:-1)));
  const fila=$('var-'+v.id);if(fila){fila.querySelector('output').textContent=v.cantidad;fila.querySelector('[data-a="menos"]').disabled=v.cantidad<=1;fila.querySelector('[data-a="mas"]').disabled=v.cantidad>=s}
 });
-$('acriBuscar').addEventListener('input',render);$('acriMarca').addEventListener('change',render);
+$('acriBuscar').addEventListener('input',render);$('acriMarca').addEventListener('change',()=>{marcaIndice='';render()});
 function integrateAdmin(rows,B){
  const prev=new Map(variantes);gruposVista.splice(0,gruposVista.length,...baseGrupos.map(g=>({...g,vs:g.vs.map(v=>({...v,cantidad:prev.get(v.id)?.cantidad||1}))})));variantes.clear();for(const g of gruposVista)for(const v of g.vs)variantes.set(v.id,v);
  const known=['latin','cloe','american','canm','muna'];const sharedCodes=new Set(rows.filter(r=>r.filter_values?.shared_colors).map(r=>normal(r.code)));
