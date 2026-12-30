@@ -66,7 +66,6 @@ const productos = [
       const tarjetas=[...carrusel.querySelectorAll('.cat-visual')];
       const gelNail=tarjetas.find(x=>x.textContent.trim().includes('Gel Nail Art'));
       const polygel=tarjetas.find(x=>x.textContent.trim().includes('Polygel'));
-      const limas=tarjetas.find(x=>x.textContent.trim()==='Limas' || x.textContent.includes('Limas'));
       if(gelNail){
         gelNail.href='geles/geles.html';
         const titulo=gelNail.querySelector('strong');
@@ -74,7 +73,6 @@ const productos = [
         gelNail.classList.add('cat-geles');
       }
       if(polygel) polygel.remove();
-      if(limas) limas.remove();
     }
 
     const panel=document.getElementById('panel-categorias');
@@ -84,7 +82,7 @@ const productos = [
         if(texto==='Gel Nail Art'){
           if(el.tagName==='A') el.href='geles/geles.html';
           el.textContent='Geles';
-        } else if(texto==='Polygel' || texto==='Limas'){
+        } else if(texto==='Polygel'){
           el.remove();
         }
       });
