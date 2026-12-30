@@ -21,6 +21,14 @@ body{min-height:100vh;display:flex;flex-direction:column}
 #gridProductos .bs-name{font-size:18px;line-height:1.28;overflow-wrap:anywhere}
 #gridProductos .bs-price{font-size:21px}
 #gridProductos .bs-info>.bs-action{margin-top:auto}
+.limas-resultados{font-size:13px;color:#856575;margin:0 0 16px;text-align:center;min-height:16px}
+#gridProductos .bs-chart-options{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#gridProductos .bs-chart-option{min-height:36px;padding:7px 14px;border:1px solid #edc6d4;font-weight:700}
+#gridProductos .bs-chart-card .bs-price{margin-top:4px;display:block}
+#gridProductos .bs-chart-card .bs-action input{width:58px;min-width:0;min-height:42px;border:1px solid #efc7d4;border-radius:12px;text-align:center;background:#fff}
+#gridProductos .bs-chart-card .bs-chart-zoom{align-self:flex-start;font-size:12px}
+#gridProductos .bs-chart-card .bs-stock{min-height:20px}
+#gridProductos .bs-chart-card .bs-info>small{font-size:11px;line-height:1.35;color:#856575}
 #gridProductos .bs-action{display:flex;align-items:center;flex-wrap:nowrap;gap:8px}
 #gridProductos .bs-action .bs-button{flex:1;min-width:0;padding-inline:8px;line-height:1.25}
 #gridProductos .bs-qty{flex:none}
@@ -36,7 +44,7 @@ body{min-height:100vh;display:flex;flex-direction:column}
 </style></head>
 <body><header><a class="logo" href="index.html"><img src="imagenes/Logo%20Bellashop%20png.png" alt="Bella Shop"></a><nav class="acciones" aria-label="Navegación"><a class="btn" href="index.html#categorias">‹ CATEGORÍAS</a><a class="btn pedido" href="carrito.html">MI PEDIDO</a></nav></header>
 <section class="hero"><h1>Limas</h1><p>Limas y accesorios para dar forma y preparar las uñas.</p></section>
-<main class="contenido"><div class="limas-filtros" id="limasFiltros" role="group" aria-label="Filtrar limas por tipo"><button type="button" data-tipo="todos" aria-pressed="true">Todas</button><button type="button" data-tipo="esponja" aria-pressed="false">Esponja</button><button type="button" data-tipo="carton" aria-pressed="false">Lima de cartón</button><button type="button" data-tipo="gramaje" aria-pressed="false">Lima de gramaje</button></div><div id="gridProductos" class="bs-media-grid"><p class="bs-empty-placeholder" data-bs-category-empty role="status">Consultando productos…</p><noscript>Activa JavaScript para consultar el catálogo.</noscript></div></main>
+<main class="contenido"><div class="limas-filtros" id="limasFiltros" role="group" aria-label="Filtrar limas por tipo"><button type="button" data-tipo="todos" aria-pressed="true">Todas</button><button type="button" data-tipo="carton" aria-pressed="false">Lima de cartón</button><button type="button" data-tipo="esponja" aria-pressed="false">Esponja</button><button type="button" data-tipo="gramaje" aria-pressed="false">Lima de gramaje</button></div><p id="limasResultado" class="limas-resultados" aria-live="polite"></p><div id="gridProductos" class="bs-media-grid"><p class="bs-empty-placeholder" data-bs-category-empty role="status">Consultando productos…</p><noscript>Activa JavaScript para consultar el catálogo.</noscript></div></main>
 <section class="contacto">
 <h2>¿Necesitas una ayudita? 💕</h2>
 <p>Escríbenos y con gusto te ayudamos a encontrar la lima ideal para tus uñas.</p>
@@ -52,5 +60,5 @@ ESCRÍBENOS POR WHATSAPP
 <a aria-label="Ver ubicación de Bella Shop en Google Maps" class="ubicacion" href="https://www.google.com/maps/place/Bella+Shop/@2.4420044,-76.6123511,17z/data=!3m1!4b1!4m6!3m5!1s0x8e3003005f0a6057:0xc62c6717c94d513e!8m2!3d2.4420044!4d-76.6097762!16s%2Fg%2F11nb97qsp9?entry=ttu" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Bella Shop · Popayán, Cauca</a>
 </section>
 <footer><div class="footer-logo">Bella Shop</div><div class="footer-sub">Tienda de Belleza · Popayán, Cauca</div></footer>
-<script>(()=>{const host=document.getElementById('limasFiltros'),buttons=[...host.querySelectorAll('button')];function select(value){const selected=buttons.find(b=>b.dataset.tipo===value)||buttons[0];for(const b of buttons)b.setAttribute('aria-pressed',String(b===selected));}select(new URLSearchParams(location.search).get('tipo'));host.addEventListener('click',e=>{const b=e.target.closest('button[data-tipo]');if(b&&host.contains(b))select(b.dataset.tipo)});})();</script>
-<script src="catalogo-common.js?v=limas-20261230"></script><script src="catalogo-public.js?v=limas-20261230"></script></body></html>
+<script>(()=>{const host=document.getElementById('limasFiltros'),buttons=[...host.querySelectorAll('button')];function select(value){const selected=buttons.find(b=>b.dataset.tipo===value)||buttons[0];for(const b of buttons)b.setAttribute('aria-pressed',String(b===selected));}select(new URLSearchParams(location.search).get('tipo'));host.addEventListener('click',e=>{const b=e.target.closest('button[data-tipo]');if(b&&host.contains(b))select(b.dataset.tipo)});const grid=document.getElementById('gridProductos'),result=document.getElementById('limasResultado');const count=()=>{const cards=[...grid.querySelectorAll(':scope > [data-bs-integrated=true]')];if(!cards.length)return;const n=cards.filter(c=>!c.hidden).length;const value=n+' '+(n===1?'producto':'productos');if(result.textContent!==value)result.textContent=value};new MutationObserver(count).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});})();</script>
+<script src="catalogo-common.js?v=limas-filtros-20261230-3"></script><script src="catalogo-public.js?v=limas-filtros-20261230-3"></script></body></html>
